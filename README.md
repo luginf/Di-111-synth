@@ -40,6 +40,10 @@ The **Utility** tab also holds the display settings: window size, **panel size**
 theme and font size. Hover a control there for the full explanation. The window reopens at the
 size it was last closed at.
 
+The on-screen keyboard's right-click menu sets its default **velocity** (60/80/100/127 or custom,
+default 100). The panel's right-click menu also has an optional **volume boost** (+3.5 dB, off by
+default, can clip) and a choice of LCD colours, including "Green alt".
+
 The doc in pdf format for the synthesizer is located at [https://cdn.roland.com/assets/media/pdf/D-110_OM.pdf](https://cdn.roland.com/assets/media/pdf/D-110_OM.pdf)
 
 ## Build
