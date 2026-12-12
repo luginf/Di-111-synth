@@ -185,6 +185,8 @@ target_sources(D110Emulator PRIVATE
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp
     ${D110_DRIVLIST_SOURCE}
 )
@@ -322,6 +324,8 @@ target_sources(D110EmulatorNative PRIVATE
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp
 )
 
@@ -375,6 +379,8 @@ add_executable(d110_audio_test audio_test.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_audio_test PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_audio_test PRIVATE ${MAME_DEFS}
@@ -408,6 +414,8 @@ add_executable(d110_tone_probe tone_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_tone_probe PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_tone_probe PRIVATE ${MAME_DEFS}
@@ -428,6 +436,8 @@ add_executable(d110_coldstart_test coldstart_test.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_coldstart_test PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_coldstart_test PRIVATE ${MAME_DEFS}
@@ -448,6 +458,8 @@ add_executable(d110_state_test state_test.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_state_test PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_state_test PRIVATE ${MAME_DEFS}
@@ -468,6 +480,8 @@ add_executable(d110_la32_probe la32_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_la32_probe PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_la32_probe PRIVATE ${MAME_DEFS}
@@ -488,6 +502,8 @@ add_executable(d110_la32_lifecycle la32_lifecycle_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_la32_lifecycle PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_la32_lifecycle PRIVATE ${MAME_DEFS}
@@ -509,6 +525,8 @@ add_executable(d110_la32_ctx la32_ctx_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_la32_ctx PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_la32_ctx PRIVATE ${MAME_DEFS}
@@ -529,6 +547,8 @@ add_executable(d110_la32_realistic la32_realistic_test.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_la32_realistic PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_la32_realistic PRIVATE ${MAME_DEFS}
@@ -551,6 +571,8 @@ add_executable(d110_demo_song_repro demo_song_repro.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_demo_song_repro PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_demo_song_repro PRIVATE ${MAME_DEFS}
@@ -572,6 +594,8 @@ add_executable(d110_pan_verify pan_verify.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_pan_verify PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_pan_verify PRIVATE ${MAME_DEFS}
@@ -593,6 +617,8 @@ add_executable(d110_note_source note_source_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_note_source PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_note_source PRIVATE ${MAME_DEFS}
@@ -613,6 +639,8 @@ add_executable(d110_demo_wav demo_wav_render.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_demo_wav PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_demo_wav PRIVATE ${MAME_DEFS}
@@ -634,6 +662,8 @@ add_executable(d110_part_audio part_audio_test.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_part_audio PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_part_audio PRIVATE ${MAME_DEFS}
@@ -654,6 +684,8 @@ add_executable(d110_solo_level solo_level_test.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_solo_level PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_solo_level PRIVATE ${MAME_DEFS}
@@ -675,6 +707,8 @@ add_executable(d110_part_state part_state_compare.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_part_state PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_part_state PRIVATE ${MAME_DEFS}
@@ -696,6 +730,8 @@ add_executable(d110_tone_clobber tone_clobber_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_tone_clobber PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_tone_clobber PRIVATE ${MAME_DEFS}
@@ -716,6 +752,8 @@ add_executable(d110_rhythm_map rhythm_map_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_rhythm_map PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_rhythm_map PRIVATE ${MAME_DEFS}
@@ -736,6 +774,8 @@ add_executable(d110_reverb_path reverb_path_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_reverb_path PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_reverb_path PRIVATE ${MAME_DEFS}
@@ -756,6 +796,8 @@ add_executable(d110_la32_regmap la32_regmap_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_la32_regmap PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_la32_regmap PRIVATE ${MAME_DEFS}
@@ -777,6 +819,8 @@ add_executable(d110_factory_bank factory_bank_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_factory_bank PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_factory_bank PRIVATE ${MAME_DEFS}
@@ -799,6 +843,8 @@ add_executable(d110_editor_write editor_write_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_editor_write PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_editor_write PRIVATE ${MAME_DEFS}
@@ -819,6 +865,8 @@ add_executable(d110_editor_shot editor_shot.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_editor_shot PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_editor_shot PRIVATE ${MAME_DEFS}
@@ -849,6 +897,8 @@ add_executable(d110_editor_test editor_test.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_editor_test PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_editor_test PRIVATE ${MAME_DEFS}
@@ -870,6 +920,8 @@ add_executable(d110_reverb_reg reverb_reg_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_reverb_reg PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_reverb_reg PRIVATE ${MAME_DEFS}
@@ -892,6 +944,8 @@ add_executable(d110_tone_edit_survives tone_edit_survives_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_tone_edit_survives PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_tone_edit_survives PRIVATE ${MAME_DEFS}
@@ -913,6 +967,8 @@ add_executable(d110_la32_render la32_render.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_la32_render PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/../munt/mt32emu/src"
@@ -935,6 +991,8 @@ add_executable(d110_la32_stream la32_stream_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_la32_stream PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_la32_stream PRIVATE ${MAME_DEFS}
@@ -954,6 +1012,8 @@ add_executable(d110_panel_render panel_render.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_panel_render PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 # The map's progress is driven by the panel's own timer, so the test rig needs a real message
@@ -976,6 +1036,8 @@ add_executable(d110_card card_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_card PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_card PRIVATE ${MAME_DEFS}
@@ -996,6 +1058,8 @@ add_executable(d110_so_trace so_trace_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_so_trace PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_so_trace PRIVATE ${MAME_DEFS}
@@ -1024,6 +1088,8 @@ add_executable(d110_sysex_test sysex_test.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_sysex_test PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_sysex_test PRIVATE ${MAME_DEFS}
@@ -1053,6 +1119,8 @@ add_executable(d110_hang_probe hang_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_hang_probe PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_hang_probe PRIVATE ${MAME_DEFS}
@@ -1073,6 +1141,8 @@ add_executable(d110_longrun_test longrun_test.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_longrun_test PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_longrun_test PRIVATE ${MAME_DEFS}
@@ -1111,6 +1181,8 @@ add_executable(d110_polyphony polyphony_test.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_polyphony PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_polyphony PRIVATE ${MAME_DEFS}
@@ -1131,6 +1203,8 @@ add_executable(d110_multi_part_polyphony multi_part_polyphony_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_multi_part_polyphony PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_multi_part_polyphony PRIVATE ${MAME_DEFS}
@@ -1151,6 +1225,8 @@ add_executable(d110_partial_count_cpu partial_count_cpu_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_partial_count_cpu PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_partial_count_cpu PRIVATE ${MAME_DEFS}
@@ -1172,6 +1248,8 @@ add_executable(d110_mame_stuck_note_repro mame_stuck_note_repro.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_mame_stuck_note_repro PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_mame_stuck_note_repro PRIVATE ${MAME_DEFS}
@@ -1193,6 +1271,8 @@ add_executable(d110_slot_life slot_life_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_slot_life PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_slot_life PRIVATE ${MAME_DEFS}
@@ -1215,6 +1295,8 @@ add_executable(d110_nvram_recovery nvram_recovery.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_nvram_recovery PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_nvram_recovery PRIVATE ${MAME_DEFS}
@@ -1237,6 +1319,8 @@ add_executable(d110_panel_factory_init panel_factory_init_test.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_panel_factory_init PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_panel_factory_init PRIVATE ${MAME_DEFS}
@@ -1258,6 +1342,8 @@ add_executable(d110_midi_congestion midi_congestion_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_midi_congestion PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_midi_congestion PRIVATE ${MAME_DEFS}
@@ -1279,6 +1365,8 @@ add_executable(d110_bank_import bank_import.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_bank_import PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_bank_import PRIVATE ${MAME_DEFS}
@@ -1300,6 +1388,8 @@ add_executable(d110_stuck_notes stuck_notes_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_stuck_notes PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_stuck_notes PRIVATE ${MAME_DEFS}
@@ -1320,6 +1410,8 @@ add_executable(d110_mame_ramp_edge_stress mame_ramp_edge_stress_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_mame_ramp_edge_stress PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_mame_ramp_edge_stress PRIVATE ${MAME_DEFS}
@@ -1341,6 +1433,8 @@ add_executable(d110_rhythm_key rhythm_key_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_rhythm_key PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_rhythm_key PRIVATE ${MAME_DEFS}
@@ -1362,6 +1456,8 @@ add_executable(d110_pan_resync pan_resync_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_pan_resync PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_pan_resync PRIVATE ${MAME_DEFS}
@@ -1392,6 +1488,8 @@ add_executable(d110_rhythm_ctx rhythm_ctx_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_rhythm_ctx PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_rhythm_ctx PRIVATE ${MAME_DEFS}
@@ -1414,6 +1512,8 @@ add_executable(d110_demo_patch demo_patch_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_demo_patch PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_demo_patch PRIVATE ${MAME_DEFS}
@@ -1435,6 +1535,8 @@ add_executable(d110_note_latency note_latency_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_note_latency PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_note_latency PRIVATE ${MAME_DEFS}
@@ -1456,6 +1558,8 @@ add_executable(d110_boss_reverb boss_reverb_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_boss_reverb PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_boss_reverb PRIVATE ${MAME_DEFS}
@@ -1476,6 +1580,8 @@ add_executable(d110_boss_reverb_iso boss_reverb_isolated_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_boss_reverb_iso PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_boss_reverb_iso PRIVATE ${MAME_DEFS}
@@ -1497,6 +1603,8 @@ add_executable(d110_multi_output multi_output_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_multi_output PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_multi_output PRIVATE ${MAME_DEFS}
@@ -1518,6 +1626,8 @@ add_executable(d110_rhythm_hint_bleed rhythm_hint_bleed_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_rhythm_hint_bleed PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_rhythm_hint_bleed PRIVATE ${MAME_DEFS}
@@ -1540,6 +1650,8 @@ add_executable(d110_pan_verify_diag pan_verify_diag_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_pan_verify_diag PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_pan_verify_diag PRIVATE ${MAME_DEFS}
@@ -1560,6 +1672,8 @@ add_executable(d110_rhythm_pan_audio rhythm_pan_audio_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp "${MAME_DRIVLIST}")
 target_include_directories(d110_rhythm_pan_audio PRIVATE ${MAME_INCLUDES} "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_rhythm_pan_audio PRIVATE ${MAME_DEFS}
@@ -1681,6 +1795,8 @@ add_executable(d110_native_plugin_smoke native_plugin_smoke_test.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_plugin_smoke PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_plugin_smoke PRIVATE
@@ -1703,6 +1819,8 @@ add_executable(d110_pcm_custom_sample pcm_custom_sample_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_pcm_custom_sample PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_pcm_custom_sample PRIVATE
@@ -1728,6 +1846,8 @@ add_executable(d110_pcm_pitch_calibration pcm_pitch_calibration_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_pcm_pitch_calibration PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_pcm_pitch_calibration PRIVATE
@@ -1753,6 +1873,8 @@ add_executable(d110_jack_midi_input_probe jack_midi_input_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_jack_midi_input_probe PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_jack_midi_input_probe PRIVATE
@@ -1781,6 +1903,8 @@ add_executable(d110_reference_pitch_probe reference_pitch_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_reference_pitch_probe PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_reference_pitch_probe PRIVATE
@@ -1803,6 +1927,8 @@ add_executable(d110_patch_name_dump_probe patch_name_dump_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_patch_name_dump_probe PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_patch_name_dump_probe PRIVATE
@@ -1826,6 +1952,8 @@ add_executable(d110_native_timbre_group_number native_timbre_group_number_probe.
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_timbre_group_number PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_timbre_group_number PRIVATE
@@ -1849,6 +1977,8 @@ add_executable(d110_native_single_part_stuck native_single_part_stuck_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_single_part_stuck PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_single_part_stuck PRIVATE
@@ -1871,6 +2001,8 @@ add_executable(d110_native_midi_panic_stuck native_midi_panic_stuck_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_midi_panic_stuck PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_midi_panic_stuck PRIVATE
@@ -1895,6 +2027,8 @@ add_executable(d110_native_retrigger_silence native_retrigger_silence_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_retrigger_silence PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_retrigger_silence PRIVATE
@@ -1918,6 +2052,8 @@ add_executable(d110_native_long_session_stress native_long_session_stress_probe.
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_long_session_stress PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_long_session_stress PRIVATE
@@ -1942,6 +2078,8 @@ add_executable(d110_native_cumulative_drift native_cumulative_drift_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_cumulative_drift PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_cumulative_drift PRIVATE
@@ -1967,6 +2105,8 @@ add_executable(d110_native_editor_race native_editor_race_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_editor_race PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_editor_race PRIVATE
@@ -1992,6 +2132,8 @@ add_executable(d110_native_display_line native_display_line_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_display_line PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_display_line PRIVATE
@@ -2016,6 +2158,8 @@ add_executable(d110_native_patch_select_race native_patch_select_race_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_patch_select_race PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_patch_select_race PRIVATE
@@ -2039,6 +2183,8 @@ add_executable(d110_native_chord_patch native_chord_patch_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_chord_patch PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_chord_patch PRIVATE
@@ -2062,6 +2208,8 @@ add_executable(d110_native_snapshot_repro native_snapshot_repro_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_snapshot_repro PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_snapshot_repro PRIVATE
@@ -2085,6 +2233,8 @@ add_executable(d110_native_duplicate_channel native_duplicate_channel_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_duplicate_channel PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_duplicate_channel PRIVATE
@@ -2108,6 +2258,8 @@ add_executable(d110_native_editor_tone_repro native_editor_tone_repro_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_editor_tone_repro PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_editor_tone_repro PRIVATE
@@ -2131,6 +2283,8 @@ add_executable(d110_midi_import_bombastic midi_import_bombastic_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_midi_import_bombastic PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_midi_import_bombastic PRIVATE
@@ -2156,6 +2310,8 @@ add_executable(d110_native_realtime_collector native_realtime_collector_probe.cp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_realtime_collector PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_realtime_collector PRIVATE
@@ -2179,6 +2335,8 @@ add_executable(d110_native_assign_mode native_assign_mode_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_assign_mode PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_assign_mode PRIVATE
@@ -2200,6 +2358,8 @@ add_executable(d110_native_rhythm_silent native_rhythm_silent_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_rhythm_silent PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_rhythm_silent PRIVATE
@@ -2222,6 +2382,8 @@ add_executable(d110_native_master_tune native_master_tune_probe.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_master_tune PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_master_tune PRIVATE
@@ -2242,6 +2404,8 @@ add_executable(d110_sequencer_state_probe sequencer_state_probe.cpp
     Source/sequencer/D110SequencerSongsFile.cpp Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_sequencer_state_probe PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_sequencer_state_probe PRIVATE
@@ -2265,6 +2429,8 @@ add_executable(d110_native_editor_shot editor_shot.cpp
     Source/sequencer/D110SequencerPanel.cpp
     Source/sequencer/D110SequencerRetroPanel.cpp
     Source/sequencer/D110SequencerGridPanel.cpp
+    Source/sequencer/D110SequencerTrackerPanel.cpp
+    Source/sequencer/D110SequencerHelp.cpp
     Source/DotMatrixFont.cpp)
 target_include_directories(d110_native_editor_shot PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(d110_native_editor_shot PRIVATE

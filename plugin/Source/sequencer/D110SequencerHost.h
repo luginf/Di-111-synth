@@ -257,4 +257,22 @@ public:
 	// persist it with the rest of their state.
 	virtual int getGridRowHeight() const { return 0; }
 	virtual void setGridRowHeight(int /*pixels*/) {}
+
+	// Optional: the tracker view (D110SequencerTrackerPanel) calls this when it moves its cursor
+	// to a track, so a host can switch its own selection to that track. A no-op by default.
+	virtual void onTrackArmed(int /*track*/) {}
+
+	// Optional: notes played on a controller or the on-screen keyboard since the last call,
+	// oldest first, velocity 0 = release - how the tracker view takes note entry. Auditions
+	// (auditionTrackNote()) are not included.
+	struct NoteEntry {
+		int note;
+		int velocity;
+	};
+	virtual std::vector<NoteEntry> takeNoteEntries() { return {}; }
+	// The tracker view's size in percent (100 = normal), persisted by the host.
+	virtual int getTrackerZoom() const { return 100; }
+	virtual void setTrackerZoom(int /*percent*/) {}
+	// The PC typing layout chosen for the on-screen keyboard: 0 = QWERTY, 1 = AZERTY.
+	virtual int getKeyboardPcLayout() const { return 0; }
 };

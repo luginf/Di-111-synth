@@ -934,7 +934,8 @@ void D110Panel::showOptionsMenu()
 	seqview::addSubmenu(m, seqview::current(processor), [this](seqview::View v) {
 		seqview::apply(processor, v);
 		if (onSequencerModeChanged) onSequencerModeChanged();
-	});
+	}, "Sequencer", true);
+	m.addItem("Sequencer help... (F1)", [this] { if (onSequencerHelp) onSequencerHelp(); });
 #endif
 	// Github issue #3: the LA Reference (structures/envelopes chart, UTILITY tab) was only
 	// reachable by opening the editor drawer and navigating there. Repeated here so it's one
@@ -2320,13 +2321,14 @@ void D110EditorPane::layoutUtility(juce::Rectangle<float> area) {
 	itemTitle(left, "Sequencer view");
 	{
 		const juce::String tip = "click to cycle the sequencer drawer between the mouse-driven "
-		                         "strip (NORMAL), the D-20-style LCD+buttons view (RETRO) and the "
-		                         "piano-roll grid editor (GRID) - same choice as the panel's own "
-		                         "right-click Options menu";
+		                         "strip (NORMAL), the D-20-style LCD+buttons view (RETRO), the "
+		                         "piano-roll grid editor (GRID) and the tracker (TRACKER) - same choice "
+		                         "as the panel's own right-click Options menu";
 		control(left.removeFromTop(30.0f * fs).removeFromLeft(150.0f),
 		        processor.getSequencerRetroMode() ? "RETRO"
-		        : processor.getSequencerGridMode() ? "GRID" : "NORMAL", 13, tip);
-		summary(left, "Strip, D-20 style retro view, or piano-roll grid", tip);
+		        : processor.getSequencerGridMode() ? "GRID"
+		        : processor.getSequencerTrackerMode() ? "TRACKER" : "NORMAL", 13, tip);
+		summary(left, "Strip, D-20 style retro view, piano-roll grid, or tracker", tip);
 	}
 	itemTitle(left, "Quantize mode");
 	{
@@ -3554,9 +3556,10 @@ void D110EditorPane::buttonPressed(int id) {
 	}
 #if JucePlugin_Build_Standalone
 	if (id == 13) {
-		// NORMAL -> RETRO -> GRID -> NORMAL
+		// NORMAL -> RETRO -> GRID -> TRACKER -> NORMAL
 		if (processor.getSequencerRetroMode()) processor.setSequencerGridMode(true); // also clears retro
-		else if (processor.getSequencerGridMode()) processor.setSequencerGridMode(false);
+		else if (processor.getSequencerGridMode()) processor.setSequencerTrackerMode(true); // also clears grid
+		else if (processor.getSequencerTrackerMode()) processor.setSequencerTrackerMode(false);
 		else processor.setSequencerRetroMode(true);
 		if (onSequencerModeChanged) onSequencerModeChanged();
 		layout();
@@ -4492,7 +4495,7 @@ void D110AudioProcessorEditor::applyTooltipColours() {
 
 D110AudioProcessorEditor::D110AudioProcessorEditor(D110AudioProcessor &p)
 	: juce::AudioProcessorEditor(&p), processor(p), panel(p), editorPane(p), card(p), keyboard(p),
-	  sequencerPanel(p), sequencerRetroPanel(p), sequencerGridPanel(p)
+	  sequencerPanel(p), sequencerRetroPanel(p), sequencerGridPanel(p), sequencerTrackerPanel(p)
 {
 	// Synced here, not just read lazily by whichever drawer paints first: a project loaded
 	// with the light theme should look right the moment this editor appears, including on
@@ -4524,14 +4527,20 @@ D110AudioProcessorEditor::D110AudioProcessorEditor(D110AudioProcessor &p)
 	addAndMakeVisible(sequencerPanel);
 	addChildComponent(sequencerRetroPanel); // shown instead of sequencerPanel in retro mode - see resized()
 	addChildComponent(sequencerGridPanel);  // ... or this one in grid mode
+	addChildComponent(sequencerTrackerPanel); // ... or the tracker
+	addChildComponent(sequencerHelp);         // covers the whole editor while open
+	sequencerTrackerPanel.isCovered = [this] { return sequencerHelp.isVisible(); };
+	panel.onSequencerHelp = [this] { showSequencerHelp(); };
 #endif
 	// The card is added last and so lies on top of both - the unit and the drawer.
 	addAndMakeVisible(card);
 
 #if JucePlugin_Build_Standalone
-	sequencerPanel.setVisible(!processor.getSequencerRetroMode() && !processor.getSequencerGridMode());
+	sequencerPanel.setVisible(!processor.getSequencerRetroMode() && !processor.getSequencerGridMode()
+	                          && !processor.getSequencerTrackerMode());
 	sequencerRetroPanel.setVisible(processor.getSequencerRetroMode());
 	sequencerGridPanel.setVisible(processor.getSequencerGridMode());
+	sequencerTrackerPanel.setVisible(processor.getSequencerTrackerMode());
 #endif
 	// Nothing to show in compact mode - the slot itself is spliced out of the panel photo - or in
 	// ALT VIEW, which disables the card altogether.
@@ -4541,12 +4550,15 @@ D110AudioProcessorEditor::D110AudioProcessorEditor(D110AudioProcessor &p)
 	panel.onCardSlotClicked = [this] { card.toggle(); };
 #if JucePlugin_Build_Standalone
 	auto refreshSequencerMode = [this] {
-		sequencerPanel.setVisible(!processor.getSequencerRetroMode() && !processor.getSequencerGridMode());
+		sequencerPanel.setVisible(!processor.getSequencerRetroMode() && !processor.getSequencerGridMode()
+		                          && !processor.getSequencerTrackerMode());
 		sequencerRetroPanel.setVisible(processor.getSequencerRetroMode());
 		sequencerGridPanel.setVisible(processor.getSequencerGridMode());
+		sequencerTrackerPanel.setVisible(processor.getSequencerTrackerMode());
 		sequencerPanel.repaint();
 		sequencerRetroPanel.repaint();
 		sequencerGridPanel.repaint();
+		sequencerTrackerPanel.repaint();
 	};
 	panel.onSequencerModeChanged = refreshSequencerMode;
 	editorPane.onSequencerModeChanged = refreshSequencerMode;
@@ -5068,9 +5080,28 @@ void D110AudioProcessorEditor::mouseExit(const juce::MouseEvent &)
 // focused component doesn't consume it (D110Keyboard has no keyPressed() override at all,
 // only keyStateChanged() - see its own header comment on why - so it always returns false and
 // lets this run), and this editor is the nearest shared ancestor of both.
+void D110AudioProcessorEditor::showSequencerHelp()
+{
+#if JucePlugin_Build_Standalone
+	sequencerHelp.toFront(true);
+	sequencerHelp.show(seqview::current(processor));
+#endif
+}
+
 bool D110AudioProcessorEditor::keyPressed(const juce::KeyPress &key)
 {
 #if JucePlugin_Build_Standalone
+	if (sequencerHelp.isVisible()) return sequencerHelp.keyPressed(key);
+	if (key.isKeyCode(juce::KeyPress::F1Key)) {
+		showSequencerHelp();
+		return true;
+	}
+	// The tracker view's keys. A click on the piano leaves the focus there; without PC keyboard input
+	// the piano plays no notes from the keys, so the tracker can take them all. With it, forwarding
+	// notes would write each one twice.
+	if (processor.getSequencerTrackerMode())
+		return processor.getKeyboardPcInputEnabled() ? sequencerTrackerPanel.navigationKeyPressed(key)
+		                                             : sequencerTrackerPanel.keyPressed(key);
 	return processor.getSequencerRetroMode() && sequencerRetroPanel.keyPressed(key);
 #else
 	juce::ignoreUnused(key);
@@ -5114,6 +5145,8 @@ void D110AudioProcessorEditor::resized()
 	sequencerPanel.setBounds(0, seqTop, getWidth(), juce::jmax(0, seqH));
 	sequencerRetroPanel.setBounds(0, seqTop, getWidth(), juce::jmax(0, seqH));
 	sequencerGridPanel.setBounds(0, seqTop, getWidth(), juce::jmax(0, seqH));
+	sequencerTrackerPanel.setBounds(0, seqTop, getWidth(), juce::jmax(0, seqH));
+	sequencerHelp.setBounds(getLocalBounds());
 
 	// The card lives in the same reference points as the panel, so it only needs the scale and
 	// how far the window currently reaches: from those it sets its own bounds. Nothing to

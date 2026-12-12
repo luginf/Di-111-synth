@@ -78,6 +78,10 @@ public:
 	// the menu is unchanged either way.
 	void showContextMenu(int noteForHold = -1);
 
+	// Semitone offset (from the lowest typing key) of the key sending `c` under the QWERTY or
+	// AZERTY tracker layout, -1 if that key plays nothing. Shared with the sequencer's tracker view.
+	static int semitoneForPcKey(juce::juce_wchar c, bool azerty);
+
 private:
 	int numOctaves = 2;
 	static constexpr int kLowestNote = 48; // C3

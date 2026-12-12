@@ -1758,6 +1758,8 @@ void D110AudioProcessor::setMidiOutputDevice(const juce::String &id) {
 }
 
 void D110AudioProcessor::handleIncomingMidiMessage(juce::MidiInput *, const juce::MidiMessage &m) {
+	// The tracker view's note entry (only while it is showing, so the queue never fills up unread).
+	if (sequencerTrackerMode && m.isNoteOnOrOff()) addNoteEntry(m.getNoteNumber(), m.isNoteOn() ? m.getVelocity() : 0);
 	// Handed to the collector rather than acted on here: this runs on the OS MIDI thread,
 	// and everything downstream - the engine's single-writer queue and the control board's
 	// serial input - is fed from processBlock.
@@ -1775,7 +1777,28 @@ void D110AudioProcessor::handleIncomingMidiMessage(juce::MidiInput *, const juce
 	osMidiCollector.addMessageToQueue(m);
 }
 
+void D110AudioProcessor::addNoteEntry(int note, int velocity) {
+	const juce::SpinLock::ScopedLockType lock(noteEntryLock);
+	if (noteEntries.size() < 256) noteEntries.push_back({note, velocity});
+}
+
+std::vector<D110SequencerHost::NoteEntry> D110AudioProcessor::takeNoteEntries() {
+	std::vector<NoteEntry> out;
+	const juce::SpinLock::ScopedLockType lock(noteEntryLock);
+	out.swap(noteEntries);
+	noteEntries.reserve(256); // keeps addNoteEntry() allocation free on the MIDI thread
+	return out;
+}
+
 void D110AudioProcessor::injectTestNote(int channel, int note, float velocity, bool on) {
+	// The tracker view's note entry takes ONE copy of what the on-screen keyboard plays (it sends
+	// one per channel when MIDI Remap is off).
+	if (sequencerTrackerMode && (midiRemap || channel == 1))
+		addNoteEntry(note, on ? juce::jlimit(1, 127, juce::roundToInt(velocity * 127.0f)) : 0);
+	queueNote(channel, note, velocity, on);
+}
+
+void D110AudioProcessor::queueNote(int channel, int note, float velocity, bool on) {
 	auto message = on ? juce::MidiMessage::noteOn(channel, note, velocity)
 	                   : juce::MidiMessage::noteOff(channel, note, velocity);
 	// addMessageToQueue times messages against Time::getMillisecondCounter()'s base, same as
@@ -3084,6 +3107,8 @@ void D110AudioProcessor::getStateInformation(juce::MemoryBlock &destData) {
 	// See getSequencerRetroMode().
 	xml->setAttribute("sequencerRetroMode", sequencerRetroMode ? 1 : 0);
 	xml->setAttribute("sequencerGridMode", sequencerGridMode ? 1 : 0);
+	xml->setAttribute("sequencerTrackerMode", sequencerTrackerMode ? 1 : 0);
+	xml->setAttribute("trackerZoom", trackerZoom);
 	xml->setAttribute("gridRowHeight", gridRowHeight);
 	// See getCompactPanelMode().
 	xml->setAttribute("compactPanelMode", compactPanelMode ? 1 : 0);
@@ -3272,6 +3297,9 @@ void D110AudioProcessor::setStateInformation(const void *data, int sizeInBytes) 
 	setSequencerRetroMode(xml->getIntAttribute("sequencerRetroMode", sequencerRetroMode ? 1 : 0) != 0);
 	if (!sequencerRetroMode)
 		setSequencerGridMode(xml->getIntAttribute("sequencerGridMode", sequencerGridMode ? 1 : 0) != 0);
+	if (!sequencerRetroMode && !sequencerGridMode)
+		setSequencerTrackerMode(xml->getIntAttribute("sequencerTrackerMode", sequencerTrackerMode ? 1 : 0) != 0);
+	setTrackerZoom(xml->getIntAttribute("trackerZoom", trackerZoom));
 	gridRowHeight = xml->getIntAttribute("gridRowHeight", gridRowHeight);
 	setCompactPanelMode(xml->getIntAttribute("compactPanelMode", compactPanelMode ? 1 : 0) != 0);
 	setAltPanelView(xml->getIntAttribute("altPanelView", altPanelView ? 1 : 0) != 0);

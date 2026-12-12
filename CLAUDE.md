@@ -228,3 +228,18 @@ repo's own in-plugin sequencer integration (D110Sequencer*/D110Keyboard*) untouc
 - **Not yet done** (pending Alan's go-ahead): `git push` the new repo, and committing this
   repo's own working-tree changes (the file removals above, plus the still-uncommitted
   retro-sequencer/unified-menu work from the previous session).
+
+## LCD aligne sur JiV-881 (2026-10-20)
+
+- Menu LCD : "Green alt" (index 12, ajoute en fin de `kLcdSchemes` car l'etat sauvegarde l'index ; `lcdMenuOrder()` le place sous Green) ; "White-Blue" n'est plus propose (index 5 conserve).
+- Points du LCD sans interstice (`kDotGapX/Y = 0` dans `rebuildLcdImage()`), comme le panneau JiV-881, pour ne plus couper les lettres.
+- Couleur LCD et "Volume boost" (x1.5 sur la sortie, desactive par defaut, menu clic droit `case 5` et menu Options Android) sont des preferences GLOBALES dans `ui_prefs.txt` (`d110appdata::newRoot()`, cles `lcd_color`, `volume_boost`) ; l'attribut `lcdColor` des etats sauvegardes est ignore. Compile (Standalone Linux Release, arbre CMake neuf hors de `plugin/build` qui est perime) ; pas teste visuellement ; Android non compile.
+
+## Tracker view and in-app help (2026-12-12), ported from Nonet Seq
+
+Fourth view of the sequencer drawer (right-click menu "Sequencer > Tracker", UTILITY tab SEQUENCER VIEW cycles NORMAL > RETRO > GRID > TRACKER), plus an in-app help (F1).
+
+- Files: `plugin/Source/sequencer/D110SequencerTrackerPanel.*` and `D110SequencerHelp.*` are renamed copies of `SequencerTrackerPanel`/`SequencerHelp` from the nonet-sequencer repo (the BASICS help page is D-110 specific). `D110TransportMenus.h` is the tempo / time signature / METRO helper (copy of nonet-sequencer's `TransportMenus.h`), not to be confused with `SequencerTransportMenu.h` (STOP/PLAY right-click). `SequencerViewMenu.h` stays byte-identical to the nonet-sequencer copy (`View::tracker = 3`, `offerTracker`).
+- Host: `D110SequencerHost` gets `onTrackArmed()`, `takeNoteEntries()`, `get/setTrackerZoom()`, `getKeyboardPcLayout()`. `D110AudioProcessor`: `sequencerTrackerMode` (exclusive with retro/grid), `trackerZoom` (both saved in the state XML), note-entry queue fed by `injectTestNote()` (one copy only: channel 1 or MIDI Remap on, the on-screen keyboard sends on 16 channels otherwise) and by `handleIncomingMidiMessage()` (real MIDI port). `auditionTrackNote()` uses `queueNote()` so auditions are not entries. The queue only fills while the tracker view is active.
+- Editor: `sequencerTrackerPanel`, `sequencerHelp` (overlay over the whole editor). `D110AudioProcessorEditor::keyPressed()`: help first, F1, then the tracker (only the navigation keys when the keyboard's PC input is on, otherwise everything, to avoid writing each note twice). Android: the tracker keeps the app's top strip (it has no bar-menu button), help is in Options > Sequencer help.
+- Build: every CMake target that lists `D110SequencerGridPanel.cpp` also lists the two new .cpp files.

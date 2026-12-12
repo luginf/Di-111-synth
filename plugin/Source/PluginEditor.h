@@ -6,7 +6,9 @@
 #include "SoundbankBrowser.h"
 #include "sequencer/D110SequencerGridPanel.h"
 #include "sequencer/D110SequencerPanel.h"
+#include "sequencer/D110SequencerHelp.h"
 #include "sequencer/D110SequencerRetroPanel.h"
+#include "sequencer/D110SequencerTrackerPanel.h"
 #include "sequencer/SequencerViewMenu.h"
 
 #include <array>
@@ -109,6 +111,8 @@ public:
 	// no reference to the sequencer drawer itself, hence the callback rather than a
 	// direct call.
 	std::function<void()> onSequencerModeChanged;
+	// The right-click menu's "Sequencer help" entry - the editor owns the overlay.
+	std::function<void()> onSequencerHelp;
 	// The slot's bezel, not the opening itself: hitting a strip thirty points tall with the mouse
 	// is hard, and the bezel is exactly what a person sees as "the slot".
 	static constexpr float kSlotHitX = 1588.0f, kSlotHitY = 109.0f;
@@ -814,6 +818,11 @@ private:
 	D110SequencerRetroPanel sequencerRetroPanel;
 	// Piano-roll grid editor, the third view of the same drawer - see processor.getSequencerGridMode().
 	D110SequencerGridPanel sequencerGridPanel;
+	// The tracker view, the fourth one - see processor.getSequencerTrackerMode().
+	D110SequencerTrackerPanel sequencerTrackerPanel;
+	// The sequencer help overlay: covers the whole editor while open (F1, or the panel's right-click menu).
+	D110SequencerHelp sequencerHelp;
+	void showSequencerHelp();
 	FitWidthConstrainer constrainer;
 
 	// The memory card exists on screen only with the full-width photographic panel: compact mode

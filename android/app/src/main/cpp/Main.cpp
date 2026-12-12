@@ -25,7 +25,9 @@
 #include "Source/UiTheme.h"
 #include "Source/sequencer/D110SequencerGridPanel.h"
 #include "Source/sequencer/D110SequencerPanel.h"
+#include "Source/sequencer/D110SequencerHelp.h"
 #include "Source/sequencer/D110SequencerRetroPanel.h"
+#include "Source/sequencer/D110SequencerTrackerPanel.h"
 #include "Source/sequencer/SequencerViewMenu.h"
 
 // Soundbanks view's own test-note button (Alan's request, 2026-08-30: no on-screen keyboard is
@@ -61,7 +63,7 @@ public:
 	}
 
 	MainComponent()
-		: panel(processor), keyboard(processor), gridSeq(processor), pianoRollSeq(processor), retroSeq(processor),
+		: panel(processor), keyboard(processor), gridSeq(processor), pianoRollSeq(processor), retroSeq(processor), trackerSeq(processor),
 		  soundbankBrowser(processor) {
 		// Bring-up shortcut, still the path chooseRomFolder() (hamburger menu) now also copies
 		// into - see its own comment. Originally ROMs only got there via `adb push`; the
@@ -101,9 +103,13 @@ public:
 		addChildComponent(gridSeq);
 		addChildComponent(pianoRollSeq); // third view: piano roll, see processor.getSequencerGridMode()
 		addChildComponent(retroSeq);
+		addChildComponent(trackerSeq); // fourth view, see processor.getSequencerTrackerMode()
 		// Same shared component the desktop plugin's own SOUNDBANKS tab hosts (SoundbankBrowser.h)
 		// - reached from the hamburger menu instead of a tab, this app having no tab strip at all.
 		addChildComponent(soundbankBrowser);
+		// Last, so it covers every other view while it is open.
+		addChildComponent(sequencerHelp);
+		trackerSeq.isCovered = [this] { return sequencerHelp.isVisible(); };
 		wireUpSoundbankTestNote();
 		// See buildAppMenu()'s own comment: the grid sequencer hides the app's whole
 		// Play/Stop/hamburger row to get its full height, so its own bar-navigation menu
@@ -212,6 +218,7 @@ public:
 	void paint(juce::Graphics &g) override { g.fillAll(juce::Colour(0xff1e1e22)); }
 
 	void resized() override {
+		sequencerHelp.setBounds(getLocalBounds()); // the overlay covers the whole screen while open
 		// In landscape, the 3-button nav bar (back/home/recents) sits as a vertical strip
 		// down one side of the screen rather than along the bottom, and since this window
 		// draws edge-to-edge (see AndroidManifest's default window flags), that strip was
@@ -278,7 +285,10 @@ public:
 		// STOP/PLAY/REC, they read as duplicates of it even though they do something
 		// completely unrelated, which is exactly the confusion Alan reported.
 		// (Also true for the piano roll view: it has the same bar-menu button, fed by pianoRollSeq.onBarMenuButtonExtra.)
-		const bool inGridSequencer = showingSequencer && !processor.getSequencerRetroMode();
+		// The tracker has no bar-menu button of its own, so (like retro) it keeps the app's top strip.
+		const bool inTrackerSequencer = showingSequencer && !processor.getSequencerRetroMode()
+		                                && !processor.getSequencerGridMode() && processor.getSequencerTrackerMode();
+		const bool inGridSequencer = showingSequencer && !processor.getSequencerRetroMode() && !inTrackerSequencer;
 		const bool inRetroSequencer = showingSequencer && processor.getSequencerRetroMode();
 		// The two grid-style sequencer panels carry their own mode-switch and hamburger buttons
 		// in their transport rows (same look, see AppModeIcons.h), so the app's top strip is
@@ -288,7 +298,7 @@ public:
 		menuButton.setVisible(!inGridSequencer);
 		modeButton.setVisible(!inGridSequencer);
 		modeButton.setMode(currentMode());
-		statusLabel.setVisible(!inGridSequencer && !inRetroSequencer && !showingSoundbanks);
+		statusLabel.setVisible(!inGridSequencer && !inRetroSequencer && !inTrackerSequencer && !showingSoundbanks);
 		// Visibility of the soundbank test-note/HOLD/PITCH buttons is decided here, outside the
 		// strip block below: it used to live inside `if (!inGridSequencer)`, so leaving Soundbanks
 		// for the grid/piano-roll sequencer never hid them and they covered its top rows.
@@ -312,7 +322,7 @@ public:
 				holdButton.setBounds(transport.removeFromLeft(btnW));
 				transport.removeFromLeft(4);
 				pitchButton.setBounds(transport.removeFromLeft(btnW));
-			} else if (!inRetroSequencer) {
+			} else if (!inRetroSequencer && !inTrackerSequencer) {
 				statusLabel.setBounds(transport.reduced(10, 0));
 			}
 		}
@@ -348,6 +358,7 @@ public:
 			gridSeq.setVisible(false);
 			pianoRollSeq.setVisible(false);
 			retroSeq.setVisible(false);
+			trackerSeq.setVisible(false);
 			keyboard.setVisible(false);
 			// Bug fix (Alan's report, 2026-08-28): this was the one branch that never actually
 			// called setVisible(true) - soundbankBrowser was added via addChildComponent()
@@ -362,9 +373,11 @@ public:
 			soundbankBrowser.setVisible(false);
 			const bool retro = processor.getSequencerRetroMode();
 			const bool pianoRoll = !retro && processor.getSequencerGridMode();
-			gridSeq.setVisible(!retro && !pianoRoll);
+			const bool tracker = inTrackerSequencer;
+			gridSeq.setVisible(!retro && !pianoRoll && !tracker);
 			pianoRollSeq.setVisible(pianoRoll);
 			retroSeq.setVisible(retro);
+			trackerSeq.setVisible(tracker);
 
 			// Unlike Panel mode below, the sequencer here is NOT capped at its own reference
 			// height (kRefH) - both D110SequencerPanel and D110SequencerRetroPanel lay
@@ -401,12 +414,14 @@ public:
 			gridSeq.setBounds(seqBounds);
 			pianoRollSeq.setBounds(seqBounds);
 			retroSeq.setBounds(seqBounds);
+			trackerSeq.setBounds(seqBounds);
 			keyboard.setVisible(true);
 			keyboard.setBounds(area.removeFromBottom(keyboardHeight));
 		} else {
 			gridSeq.setVisible(false);
 			pianoRollSeq.setVisible(false);
 			retroSeq.setVisible(false);
+			trackerSeq.setVisible(false);
 			soundbankBrowser.setVisible(false);
 			keyboard.setVisible(true);
 			panel.setVisible(true);
@@ -507,6 +522,10 @@ private:
 		seqview::addSubmenu(options, seqview::current(processor), [this](seqview::View v) {
 			seqview::apply(processor, v);
 			if (showingSequencer) resized();
+		}, "Sequencer", true);
+		options.addItem("Sequencer help...", [this] {
+			sequencerHelp.toFront(false);
+			sequencerHelp.show(seqview::current(processor));
 		});
 		options.addSeparator();
 		// Alan's request, 2026-08-28. System resolves against the OS dark-mode setting right
@@ -1114,6 +1133,8 @@ private:
 	D110SequencerPanel gridSeq;
 	D110SequencerGridPanel pianoRollSeq; // the third view - the piano roll (gridSeq is the normal strip)
 	D110SequencerRetroPanel retroSeq;
+	D110SequencerTrackerPanel trackerSeq; // the fourth view - the tracker
+	D110SequencerHelp sequencerHelp;
 	SoundbankBrowser soundbankBrowser;
 	bool showingSequencer = false;
 	bool showingSoundbanks = false;

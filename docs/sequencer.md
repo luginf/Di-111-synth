@@ -273,6 +273,17 @@ Every gesture is one UNDO step, and edits made while playing are heard as soon a
 note is never made to overlap another note of the same pitch, since that would cut one of them
 short on playback.
 
+## Tracker mode
+
+A fourth view of the drawer: time runs down in rows (one row per GRID step), tracks side by side,
+each with one or more note columns (pitch + velocity). Pick it in right-click > Sequencer > Tracker
+or by cycling the UTILITY tab's SEQUENCER VIEW. Notes are typed on the PC keyboard (QWERTY or
+AZERTY, following the on-screen keyboard's own layout) or played on a MIDI controller or the
+on-screen keyboard. `1` or `&` = note off, Del = erase, arrows / Tab = move, Space = play/stop,
+Esc = edit on/off, Ctrl+Up/Down = octave, Ctrl+Left/Right = edit step, Ctrl+wheel or Ctrl +/- =
+tracker size (also the SIZE button). F1 opens the help, which explains the app and each view.
+
+
 ## Verification
 
 `plugin/sequencer_probe.cpp` is the headless test suite covering timing, quantize, both

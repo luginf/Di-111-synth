@@ -35,6 +35,12 @@ const std::vector<D110Keyboard::TrackerKey> &D110Keyboard::trackerKeys() {
 	return keys;
 }
 
+int D110Keyboard::semitoneForPcKey(juce::juce_wchar c, bool azerty) {
+	for (const auto &k : trackerKeys())
+		if ((azerty ? k.azerty : k.qwerty) == c) return k.semitoneFromBase;
+	return -1;
+}
+
 D110Keyboard::D110Keyboard(D110KeyboardHost &h) : host(h) {
 	// Restores whatever config the project/session was last saved with - see
 	// D110KeyboardHost's own accessors for why the host, not this component, is the

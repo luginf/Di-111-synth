@@ -315,9 +315,15 @@ public:
 	void injectTestNote(int channel, int note, float velocity, bool on) override;
 	int getGridRowHeight() const override { return gridRowHeight; }
 	void setGridRowHeight(int pixels) override { gridRowHeight = pixels; }
+	// Not injectTestNote(): an audition is no note entry for the tracker view.
 	void auditionTrackNote(int track, int note, int velocity, bool on) override {
-		injectTestNote(sequencerEngine.channelForTrack(track), note, static_cast<float>(velocity) / 127.0f, on);
+		queueNote(sequencerEngine.channelForTrack(track), note, static_cast<float>(velocity) / 127.0f, on);
 	}
+	// The tracker view's size in percent (persisted with the rest of the state) and the notes
+	// played since the last call (real MIDI port + on-screen keyboard) - its note entry.
+	int getTrackerZoom() const override { return trackerZoom; }
+	void setTrackerZoom(int percent) override { trackerZoom = juce::jlimit(100, 250, percent); }
+	std::vector<NoteEntry> takeNoteEntries() override;
 
 	// Same queue, same feed point, but for an arbitrary already-channelised MIDI message
 	// (program change, CC, pitch bend - not just notes) - what a MIDI file player needs that
@@ -381,14 +387,20 @@ public:
 	bool getSequencerRetroMode() const { return sequencerRetroMode; }
 	void setSequencerRetroMode(bool retro) {
 		sequencerRetroMode = retro;
-		if (retro) sequencerGridMode = false; // the three sequencer views are mutually exclusive
+		if (retro) sequencerGridMode = sequencerTrackerMode = false; // the four sequencer views are mutually exclusive
 	}
 	// The piano-roll/grid editor view (D110SequencerGridPanel) - the third view alongside
 	// normal and retro, exclusive with retro (see setSequencerRetroMode()).
 	bool getSequencerGridMode() const { return sequencerGridMode; }
 	void setSequencerGridMode(bool grid) {
 		sequencerGridMode = grid;
-		if (grid) sequencerRetroMode = false;
+		if (grid) sequencerRetroMode = sequencerTrackerMode = false;
+	}
+	// The tracker view (D110SequencerTrackerPanel), the fourth one, exclusive with the others.
+	bool getSequencerTrackerMode() const { return sequencerTrackerMode; }
+	void setSequencerTrackerMode(bool tracker) {
+		sequencerTrackerMode = tracker;
+		if (tracker) sequencerRetroMode = sequencerGridMode = false;
 	}
 
 	// See D110SequencerHost::getRetroKeyBindings()'s own comment - just storage, the panel
@@ -1071,7 +1083,14 @@ private:
 	// See getSequencerRetroMode()/setSequencerRetroMode() above.
 	bool sequencerRetroMode = false;
 	bool sequencerGridMode = false;
+	bool sequencerTrackerMode = false;
+	int trackerZoom = 100;
 	int gridRowHeight = 0; // see D110SequencerHost::getGridRowHeight()
+	// injectTestNote() without the tracker's note entry, and that entry queue (takeNoteEntries()).
+	void queueNote(int channel, int note, float velocity, bool on);
+	void addNoteEntry(int note, int velocity);
+	juce::SpinLock noteEntryLock;
+	std::vector<NoteEntry> noteEntries;
 	bool compactPanelMode = false;
 	// See getAltPanelView().
 	bool altPanelView = false;
