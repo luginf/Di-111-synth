@@ -6,6 +6,7 @@
 // reach the hardware, beside whatever the host routes in.
 #include <juce_audio_devices/juce_audio_devices.h>
 #include <mt32emu/mt32emu.h>
+#include "D110MultiOutResampler.h"
 // D110_NATIVE_CORE (off by default) builds this processor against the native, MAME-free
 // CPU port (Source/native/D110CoreNative.h) instead of the MAME-backed D110Core - see the
 // "Native D-110 CPU core port" plan. D110CoreType is a plain type alias, not a new
@@ -939,6 +940,8 @@ private:
 	const MT32Emu::ROMImage *pcmROMImage = nullptr;
 	std::unique_ptr<MT32Emu::Synth> synth;
 	std::unique_ptr<MT32Emu::SampleRateConverter> sampleRateConverter;
+	// Its counterpart for the individual outputs; built and dropped together with it.
+	std::unique_ptr<D110MultiOutResampler> multiOutResampler;
 
 	juce::String controlRomPath, pcmRomPath;
 	juce::String controlRomDescription, pcmRomDescription;

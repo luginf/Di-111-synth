@@ -218,6 +218,7 @@ void D110AudioProcessor::closeSynth() {
 	// Order matters: the synth must be destroyed before the ROM images it references,
 	// and the ROM images must be destroyed before the file streams backing them.
 	sampleRateConverter.reset();
+	multiOutResampler.reset();
 	synth.reset();
 	if (controlROMImage != nullptr) {
 		MT32Emu::ROMImage::freeROMImage(controlROMImage);
@@ -995,6 +996,7 @@ bool D110AudioProcessor::openSynthIfReady() {
 	// followed by a gap before the converter catches up.
 	auto newSampleRateConverter = std::make_unique<MT32Emu::SampleRateConverter>(
 		*newSynth, currentSampleRate, MT32Emu::SamplerateConversionQuality_GOOD);
+	auto newMultiOutResampler = std::make_unique<D110MultiOutResampler>(*newSynth, currentSampleRate);
 
 	const auto newControlRomDescription = newControlImage->getROMInfo()->description;
 	const auto newPcmRomDescription = newPcmImage->getROMInfo()->description;
@@ -1009,6 +1011,7 @@ bool D110AudioProcessor::openSynthIfReady() {
 	// anything but the swap itself - not on freeing the engine it's replacing.
 	std::unique_ptr<MT32Emu::Synth> oldSynth;
 	std::unique_ptr<MT32Emu::SampleRateConverter> oldSampleRateConverter;
+	std::unique_ptr<D110MultiOutResampler> oldMultiOutResampler;
 	std::unique_ptr<MT32Emu::ArrayFile> oldControlRomFile, oldPcmRomFile;
 	const MT32Emu::ROMImage *oldControlImage = nullptr;
 	const MT32Emu::ROMImage *oldPcmImage = nullptr;
@@ -1016,6 +1019,7 @@ bool D110AudioProcessor::openSynthIfReady() {
 		const juce::ScopedLock sl(synthAccessLock);
 		oldSynth = std::move(synth);
 		oldSampleRateConverter = std::move(sampleRateConverter);
+		oldMultiOutResampler = std::move(multiOutResampler);
 		oldControlRomFile = std::move(controlRomFile);
 		oldPcmRomFile = std::move(pcmRomFile);
 		oldControlImage = controlROMImage;
@@ -1027,6 +1031,7 @@ bool D110AudioProcessor::openSynthIfReady() {
 		pcmROMImage = newPcmImage;
 		synth = std::move(newSynth);
 		sampleRateConverter = std::move(newSampleRateConverter);
+		multiOutResampler = std::move(newMultiOutResampler);
 		lastSuperModeApplied = useSuper;
 		controlRomDescription = newControlRomDescription;
 		pcmRomDescription = newPcmRomDescription;
@@ -1043,6 +1048,7 @@ bool D110AudioProcessor::openSynthIfReady() {
 	// failing) never reaches here, so the previous, working engine is left running rather
 	// than torn down for nothing.
 	oldSampleRateConverter.reset();
+	oldMultiOutResampler.reset();
 	oldSynth.reset();
 	if (oldControlImage != nullptr) MT32Emu::ROMImage::freeROMImage(oldControlImage);
 	if (oldPcmImage != nullptr) MT32Emu::ROMImage::freeROMImage(oldPcmImage);
@@ -1055,10 +1061,12 @@ bool D110AudioProcessor::openSynthIfReady() {
 void D110AudioProcessor::rebuildSampleRateConverter() {
 	if (!synth) {
 		sampleRateConverter.reset();
+		multiOutResampler.reset();
 		return;
 	}
 	sampleRateConverter = std::make_unique<MT32Emu::SampleRateConverter>(
 		*synth, currentSampleRate, MT32Emu::SamplerateConversionQuality_GOOD);
+	multiOutResampler = std::make_unique<D110MultiOutResampler>(*synth, currentSampleRate);
 }
 
 void D110AudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock) {
@@ -1347,7 +1355,7 @@ void D110AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::Mi
 	// (slow) rebuild itself - see synthAccessLock's declaration.
 	const juce::ScopedLock sl(synthAccessLock);
 
-	if (!synth || !sampleRateConverter || !poweredOn.load()) {
+	if (!synth || !sampleRateConverter || !multiOutResampler || !poweredOn.load()) {
 		return;
 	}
 
@@ -1563,12 +1571,12 @@ void D110AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::Mi
 		const int samplesToRender = nextEventSample - samplePos;
 		if (samplesToRender > 0) {
 			if (multiOutputActive) {
-				MT32Emu::D110MultiOutputStreams streams = {};
-				streams.mixStereo = interleavedScratch.data();
+				float *individualMono[6];
 				for (int output = 0; output < 6; ++output)
-					streams.individualMono[output] =
+					individualMono[output] =
 						individualChannel[output] != nullptr ? individualChannel[output] + samplePos : nullptr;
-				synth->renderD110MultiOutput(streams, static_cast<MT32Emu::Bit32u>(samplesToRender));
+				multiOutResampler->getOutputSamples(interleavedScratch.data(), individualMono,
+				                                    static_cast<unsigned int>(samplesToRender));
 			} else {
 				sampleRateConverter->getOutputSamples(interleavedScratch.data(),
 													   static_cast<unsigned int>(samplesToRender));
