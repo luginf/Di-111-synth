@@ -30,7 +30,25 @@ loader needs `--no-experimental-fetch` on Node 22 and it cannot link a `main()` 
   each deterministic from run to run.
 - `d110_engine.wasm`: 450 KB.
 
+## Step 2: a playable page (`web/www/`, built by `web/build_web.sh`)
+
+- `roms.js`: the user's ROM files (loose chips, the MAME `d110.zip`, or the assembled
+  `ctrl_d110_v1.10.bin` / `pcm_d110.bin`) -> control/PCM images, chips recognised by SHA-1 like
+  `tryAssembleRomsFromChipDumps()`; kept in this browser's IndexedDB only, never uploaded.
+- `worklet-processor.js`: the AudioWorklet (Emscripten glue + this file = `d110-worklet.js`); the wasm
+  is compiled on the main thread and handed over. Renders one 128-frame quantum per `process()`,
+  posts LCD snapshots and a level meter.
+- `app.js` / `index.html`: power on/off, volume, 16x2 dot-matrix LCD, the 16 front-panel buttons,
+  an on-screen piano + computer keyboard, MIDI channel, Web MIDI input.
+
+Tested in headless Chrome (puppeteer): ROMs as images, as chips and as a zip; power on; LCD shows the
+firmware's own screen; a part-1 note peaks at 0.306 (native 0.307); the System button changes the LCD;
+ROMs survive a reload. Not tested: Web MIDI with a real device, real audio output, Firefox/Safari.
+
+    web/build_web.sh /tmp/claude/web-dist && python3 -m http.server -d /tmp/claude/web-dist 8080
+
 ## Next
 
-AudioWorklet + Web MIDI + ROM loader (assemble the chip dumps), then the panel and LCD, then
-editor, sequencer, banks and persistence.
+Panel photo + knobs instead of the plain buttons, battery RAM persistence (the engine already
+exposes `d110_get_ram`), then editor, sequencer, banks; GitHub Actions deploy to Pages with a
+current emsdk.

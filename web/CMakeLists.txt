@@ -44,5 +44,5 @@ else()
   target_link_options(d110_engine PRIVATE
       "-sEXPORTED_FUNCTIONS=${D110_EXPORTS}" "-sEXPORTED_RUNTIME_METHODS=['HEAPU8','HEAPF32','UTF8ToString']"
       -sMODULARIZE=1 -sEXPORT_NAME=createD110 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=67108864
-      -sENVIRONMENT=web,worker,node --no-entry)
+      -sENVIRONMENT=web,worker,shell,node --no-entry)
 endif()

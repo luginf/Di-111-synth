@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Di-111 - D-110 emulator in the browser</title>
+<style>
+  :root { color-scheme: dark; --bg:#14161a; --fg:#d8dce2; --dim:#8b93a0; --acc:#6ec27a; --line:#2a2f38; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui,sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  p.sub { margin:0 0 18px; color:var(--dim); }
+  section { border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:14px 0; }
+  h2 { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--dim); margin:0 0 10px; }
+  button, select, input[type=file]::file-selector-button { background:#262b33; color:var(--fg); border:1px solid #3a414d; border-radius:5px; padding:6px 12px; font:inherit; cursor:pointer; }
+  button:hover { background:#2f3640; }
+  button.primary { background:#2d5a38; border-color:#3d7a4c; }
+  button:disabled { opacity:.45; cursor:default; }
+  #drop { border:2px dashed #3a414d; border-radius:8px; padding:18px; text-align:center; color:var(--dim); }
+  #drop.over { border-color:var(--acc); color:var(--fg); }
+  ul.status { list-style:none; padding:0; margin:10px 0 0; }
+  ul.status li.ok::before { content:"\2713  "; color:var(--acc); }
+  ul.status li.no::before { content:"\2717  "; color:#d98a6b; }
+  #lcdwrap { background:#0b1a0c; border:6px solid #1c1f25; border-radius:6px; display:inline-block; padding:8px; }
+  canvas#lcd { display:block; width:100%; max-width:560px; image-rendering:pixelated; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  .panel button { min-width:84px; }
+  #keys { position:relative; height:120px; user-select:none; touch-action:none; margin-top:6px; }
+  .key { position:absolute; top:0; background:#e8e8e8; border:1px solid #555; border-radius:0 0 4px 4px; }
+  .key.black { background:#222; z-index:2; }
+  .key.down { background:var(--acc); }
+  #meter { height:8px; background:#222; border-radius:4px; overflow:hidden; width:160px; }
+  #meter div { height:100%; width:0; background:var(--acc); }
+  #msg { color:#d98a6b; min-height:1.4em; }
+  small { color:var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Di-111</h1>
+  <p class="sub">The D-110 sound module, running the real firmware in your browser. Work in progress.</p>
+
+  <section id="romsec">
+    <h2>1. ROMs</h2>
+    <div id="drop">Drop your D-110 ROM files (or the MAME <code>d110.zip</code>) here,<br>or <input id="pick" type="file" multiple></div>
+    <ul class="status" id="status"></ul>
+    <small>The ROMs stay on this computer: they are read by this page, stored in this browser only, and never uploaded.
+      Needed: firmware IC19 v1.10 and presets IC12, wave ROMs IC8 and IC7, and <code>msm6222b-01.bin</code> (or the assembled
+      <code>ctrl_d110_v1.10.bin</code> / <code>pcm_d110.bin</code>).</small>
+    <div class="row"><button id="forget" hidden>Forget stored ROMs</button></div>
+  </section>
+
+  <section>
+    <h2>2. Power</h2>
+    <div class="row">
+      <button id="power" class="primary" disabled>Power on</button>
+      <label>Volume <input id="vol" type="range" min="0" max="1.5" step="0.01" value="0.9"></label>
+      <div id="meter"><div></div></div>
+      <button id="panic" disabled>Panic</button>
+    </div>
+    <div id="msg"></div>
+  </section>
+
+  <section>
+    <h2>Display and front panel</h2>
+    <div id="lcdwrap"><canvas id="lcd" width="400" height="86"></canvas></div>
+    <div class="row panel" id="panel"></div>
+  </section>
+
+  <section>
+    <h2>Play</h2>
+    <div class="row">
+      <label>MIDI channel <select id="chan"></select></label>
+      <label>MIDI input <select id="midiin"><option value="">(none)</option></select></label>
+      <small id="midinote">Part 1 listens on channel 2, the rhythm part on 10.</small>
+    </div>
+    <div id="keys"></div>
+    <small>Mouse or touch the keys, or use the computer keyboard (A S D F ... for the white keys, W E T Y U for the black ones).</small>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
