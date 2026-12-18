@@ -72,6 +72,24 @@ bool D110CoreNative::start(const std::string &romFolder, const std::string &nvra
 		lastStartError_ = "msm6222b-01.bin missing or wrong size (expected 4096 bytes) in " + romFolder;
 		return false;
 	}
+	nvramDir_ = nvramDir;
+	std::vector<uint8_t> rams, memcs;
+	if (!nvramDir_.empty()) {
+		// Same 32KB-raw-dump format nvram_device::DEFAULT_ALL_0 writes - an existing
+		// MAME-backed session's folder is read back byte for byte, or left empty (zero-filled by
+		// the bus) if absent, matching a factory-fresh battery exactly as the MAME path does.
+		if (!loadFile(nvramDir_ + "/d110/rams", rams, 0x8000)) rams.clear();
+		if (!loadFile(nvramDir_ + "/d110/memcs", memcs, 0x8000)) memcs.clear();
+	}
+	return startFromMemory(std::move(firmware), std::move(presets), std::move(cgrom), std::move(rams),
+	                       std::move(memcs));
+}
+
+// The ROM images and battery RAM as plain byte vectors, no file system involved (the browser build
+// has none). `rams`/`memcs` empty = a factory-fresh battery; otherwise 32768 bytes each.
+bool D110CoreNative::startFromMemory(std::vector<uint8_t> firmware, std::vector<uint8_t> presets,
+                                     std::vector<uint8_t> cgrom, std::vector<uint8_t> rams,
+                                     std::vector<uint8_t> memcs) {
 	lastStartError_.clear();
 
 	bus_.setFirmwareRom(firmware.data(), firmware.size());
@@ -88,43 +106,36 @@ bool D110CoreNative::start(const std::string &romFolder, const std::string &nvra
 	// port0Bit4_'s comment for why this can't be a fixed value.
 	cpu_.inP0Cb = [this] { return uint8_t(0x80 | (port0Bit4_ ? 0x10 : 0)); };
 
-	nvramDir_ = nvramDir;
-	if (!nvramDir_.empty()) {
-		std::vector<uint8_t> rams, memcs;
-		// Same 32KB-raw-dump format nvram_device::DEFAULT_ALL_0 writes - an existing
-		// MAME-backed session's folder is read back byte for byte, or left zero-filled if
-		// absent, matching a factory-fresh battery exactly as the MAME path does.
-		if (loadFile(nvramDir_ + "/d110/rams", rams, 0x8000)) {
-			// A Display Message SysEx (address 0x200000) still pending when the RAM was saved
-			// leaves bit 6 of 0x36E6 set; the firmware's next boot then resets its Exclu Unit#
-			// (0x2DB6/7) to 0, after which it ignores every DT1 addressed to the factory device
-			// ID 0x10 (measured, plugin/channel_import_probe.cpp, since removed). The message is
-			// cosmetic and gone after a restart anyway, so drop the flag before the boot sees it.
-			rams[0x36E6] &= uint8_t(~0x40);
-			// Already-damaged saves: both copies of Exclu Unit# at 0 is that reset (a deliberate
-			// "unit 1" is far less likely than the damage), and would leave every external
-			// sequencer/librarian addressing 0x10 ignored. Restore the factory 17.
-			if (rams[0x2DB6] == 0 && rams[0x2DB7] == 0) rams[0x2DB6] = rams[0x2DB7] = 0x10;
-			// Measured on two unrelated saved NVRAMs (one tested on another account/machine): Part R's
-			// record read key low = key high = 0, key shift/fine tune at their minimum, POLY 1 - i.e.
-			// all zero except the LEVEL/PAN a MIDI import had written - and the Rhythm Setup was all
-			// zero too. The panel's R indicator lit on every channel-10 note (the engine does start a
-			// voice) but nothing was audible, since no key is inside C-1..C-1. Neither is a setting a
-			// user can mean, so put the factory values back. LEVEL/PAN (bytes 8, 9) are kept.
-			{
-				uint8_t *partR = &rams[size_t(kRamTimbreTemp) + 8 * size_t(kTimbreTempRecord)];
-				if (partR[11] == 0 && partR[10] == 0) {
-					for (int i = 0; i < 16; ++i)
-						if (i != 8 && i != 9) partR[i] = kFactoryPartR[i];
-				}
-				uint8_t *rs = &rams[size_t(kRamRhythmTemp)];
-				if (std::all_of(rs, rs + sizeof(kFactoryRhythmSetup), [](uint8_t v) { return v == 0; }))
-					std::memcpy(rs, kFactoryRhythmSetup, sizeof(kFactoryRhythmSetup));
+	if (rams.size() == 0x8000) {
+		// A Display Message SysEx (address 0x200000) still pending when the RAM was saved
+		// leaves bit 6 of 0x36E6 set; the firmware's next boot then resets its Exclu Unit#
+		// (0x2DB6/7) to 0, after which it ignores every DT1 addressed to the factory device
+		// ID 0x10 (measured, plugin/channel_import_probe.cpp, since removed). The message is
+		// cosmetic and gone after a restart anyway, so drop the flag before the boot sees it.
+		rams[0x36E6] &= uint8_t(~0x40);
+		// Already-damaged saves: both copies of Exclu Unit# at 0 is that reset (a deliberate
+		// "unit 1" is far less likely than the damage), and would leave every external
+		// sequencer/librarian addressing 0x10 ignored. Restore the factory 17.
+		if (rams[0x2DB6] == 0 && rams[0x2DB7] == 0) rams[0x2DB6] = rams[0x2DB7] = 0x10;
+		// Measured on two unrelated saved NVRAMs (one tested on another account/machine): Part R's
+		// record read key low = key high = 0, key shift/fine tune at their minimum, POLY 1 - i.e.
+		// all zero except the LEVEL/PAN a MIDI import had written - and the Rhythm Setup was all
+		// zero too. The panel's R indicator lit on every channel-10 note (the engine does start a
+		// voice) but nothing was audible, since no key is inside C-1..C-1. Neither is a setting a
+		// user can mean, so put the factory values back. LEVEL/PAN (bytes 8, 9) are kept.
+		{
+			uint8_t *partR = &rams[size_t(kRamTimbreTemp) + 8 * size_t(kTimbreTempRecord)];
+			if (partR[11] == 0 && partR[10] == 0) {
+				for (int i = 0; i < 16; ++i)
+					if (i != 8 && i != 9) partR[i] = kFactoryPartR[i];
 			}
-			bus_.rams = std::move(rams);
+			uint8_t *rs = &rams[size_t(kRamRhythmTemp)];
+			if (std::all_of(rs, rs + sizeof(kFactoryRhythmSetup), [](uint8_t v) { return v == 0; }))
+				std::memcpy(rs, kFactoryRhythmSetup, sizeof(kFactoryRhythmSetup));
 		}
-		if (loadFile(nvramDir_ + "/d110/memcs", memcs, 0x8000)) bus_.memcs = std::move(memcs);
+		bus_.rams = std::move(rams);
 	}
+	if (memcs.size() == 0x8000) bus_.memcs = std::move(memcs);
 
 	cpu_.reset();
 	cycleAccum_ = 0.0;

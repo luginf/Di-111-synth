@@ -117,6 +117,10 @@ public:
 	// exactly - an existing MAME-backed D110Core session's folder loads here unchanged), or
 	// left zero-filled otherwise. Nothing is written back until stop() is called.
 	bool start(const std::string &romFolder, const std::string &nvramDir = {});
+	// Same as start(), from bytes already in memory (the browser build has no file system). Empty
+	// rams/memcs = a factory-fresh battery.
+	bool startFromMemory(std::vector<uint8_t> firmware, std::vector<uint8_t> presets, std::vector<uint8_t> cgrom,
+	                     std::vector<uint8_t> rams = {}, std::vector<uint8_t> memcs = {});
 	// Writes rams/memcs back to nvramDir (if one was given) and stops stepping. Idempotent -
 	// safe to call when not running.
 	void stop();
