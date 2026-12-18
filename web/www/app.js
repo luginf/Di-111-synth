@@ -257,3 +257,13 @@ midiSel.addEventListener('change', attachInputs);
     if (p.state === 'granted') connectMidi();
   } catch (e) { if (localStorage.getItem('di111-midi')) connectMidi(); }
 })();
+
+// Front panel width (percent of the page), remembered
+(() => {
+  const r = $('facew'), v = $('facewv');
+  const apply = () => { document.documentElement.style.setProperty('--facew', r.value + '%'); v.textContent = r.value + '%'; };
+  const saved = localStorage.getItem('di111-facew');
+  if (saved) r.value = saved;
+  r.addEventListener('input', () => { apply(); localStorage.setItem('di111-facew', r.value); });
+  apply();
+})();
