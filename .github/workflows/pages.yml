@@ -33,7 +33,7 @@ jobs:
           version: 3.1.74
 
       - name: Build the web version
-        run: web/build_web.sh "$GITHUB_WORKSPACE/dist"
+        run: bash web/build_web.sh "$GITHUB_WORKSPACE/dist"
         env:
           BUILD_DIR: ${{ runner.temp }}/di111-web-wasm
 
