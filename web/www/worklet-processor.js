@@ -42,7 +42,7 @@ class D110Processor extends AudioWorkletProcessor {
     }
     this.left = M._malloc(128 * 4); this.right = M._malloc(128 * 4);
     this.ramBuf = M._malloc(32768); this.lastRam = o.rams ? o.rams.slice() : null;
-    this.midiBuf = M._malloc(256); this.lcdBuf = M._malloc(256);
+    this.midiBuf = M._malloc(4096); this.lcdBuf = M._malloc(256);
     this.ready = true;
     this.port.postMessage({ type: 'ready' });
   }
@@ -52,7 +52,7 @@ class D110Processor extends AudioWorkletProcessor {
     if (!this.ready) return true;
     const M = this.M, n = out[0].length;
     for (const bytes of this.queue) {
-      if (bytes.length <= 256) { M.HEAPU8.set(bytes, this.midiBuf); M._d110_midi(this.h, this.midiBuf, bytes.length); }
+      if (bytes.length <= 4096) { M.HEAPU8.set(bytes, this.midiBuf); M._d110_midi(this.h, this.midiBuf, bytes.length); }
     }
     this.queue.length = 0;
     if (n > 128) return true; // not expected: the quantum is 128 frames

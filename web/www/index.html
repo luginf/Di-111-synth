@@ -41,6 +41,8 @@
   .key.down { background:var(--acc); }
   #meter { height:8px; background:#222; border-radius:4px; overflow:hidden; width:160px; }
   #meter div { height:100%; width:0; background:var(--acc); }
+  #syxdrop { border:2px dashed #3a414d; border-radius:8px; padding:14px; text-align:center; color:var(--dim); }
+  #syxdrop.over { border-color:var(--acc); color:var(--fg); }
   #msg { color:#d98a6b; min-height:1.4em; }
   small { color:var(--dim); }
   #midiled { color:#2c3a2f; transition:color .12s; }
@@ -81,6 +83,12 @@
     <div id="face"><img id="faceimg" src="panel.png" alt="D-110 front panel" draggable="false">
       <canvas id="lcd"></canvas><img id="knob" src="knob.png" alt="" draggable="false"><div id="pointer"></div></div>
     <small>Click the buttons like on the real unit (hold Write/Copy at power on, then Enter, for a factory reset). Drag the VOLUME knob up/down.</small>
+  </section>
+
+  <section>
+    <h2>SysEx</h2>
+    <div id="syxdrop">Drop a SysEx file (<code>.syx</code>) here to send it to the D-110, or <input id="syxpick" type="file" accept=".syx,.SYX,.bin,.mid" multiple></div>
+    <small id="syxstatus">Roland DT1 dumps (tones, timbres, patches, system) as saved by librarians or the real unit. Sent at MIDI speed.</small>
   </section>
 
   <section>

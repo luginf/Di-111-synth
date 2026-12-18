@@ -267,3 +267,47 @@ midiSel.addEventListener('change', attachInputs);
   r.addEventListener('input', () => { apply(); localStorage.setItem('di111-facew', r.value); });
   apply();
 })();
+
+// ---------------------------------------------------------------- SysEx files
+// Split a file into F0..F7 messages (a Standard MIDI File is scanned the same way) and send them
+// paced like a real MIDI cable (31250 baud = 0.32 ms per byte, plus a gap) so the firmware's
+// input buffer never overflows.
+function sysexMessages(bytes) {
+  const out = [];
+  for (let i = 0; i < bytes.length; i++) {
+    if (bytes[i] !== 0xF0) continue;
+    const e = bytes.indexOf(0xF7, i);
+    if (e < 0) break;
+    out.push(bytes.slice(i, e + 1)); i = e;
+  }
+  return out;
+}
+let syxBusy = false;
+async function sendSyx(files) {
+  const st = $('syxstatus');
+  if (!state.running) { st.textContent = 'Power on first.'; return; }
+  if (syxBusy) { st.textContent = 'Still sending the previous file...'; return; }
+  syxBusy = true;
+  try {
+    let total = 0;
+    for (const f of files) {
+      const msgs = sysexMessages(new Uint8Array(await f.arrayBuffer()));
+      if (!msgs.length) { st.textContent = f.name + ': no SysEx message found.'; continue; }
+      let n = 0;
+      for (const m of msgs) {
+        midi(m); n++;
+        st.textContent = `Sending ${f.name}: ${n} / ${msgs.length}`;
+        await new Promise((r) => setTimeout(r, Math.ceil(m.length * 0.32) + 12));
+      }
+      total += msgs.length;
+    }
+    if (total) st.textContent = `Sent ${total} SysEx message${total > 1 ? 's' : ''}.`;
+    state.syxSent = (state.syxSent || 0) + total;
+  } finally { syxBusy = false; }
+}
+state.sendSyx = sendSyx;
+$('syxpick').addEventListener('change', (e) => { sendSyx([...e.target.files]); e.target.value = ''; });
+const sd = $('syxdrop');
+sd.addEventListener('dragover', (e) => { e.preventDefault(); sd.classList.add('over'); });
+sd.addEventListener('dragleave', () => sd.classList.remove('over'));
+sd.addEventListener('drop', (e) => { e.preventDefault(); sd.classList.remove('over'); sendSyx([...e.dataTransfer.files]); });
