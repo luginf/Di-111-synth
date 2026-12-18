@@ -35,6 +35,8 @@
   #meter div { height:100%; width:0; background:var(--acc); }
   #msg { color:#d98a6b; min-height:1.4em; }
   small { color:var(--dim); }
+  #midiled { color:#2c3a2f; transition:color .12s; }
+  #midiled.on { color:var(--acc); }
 </style>
 </head>
 <body>
@@ -73,9 +75,15 @@
     <h2>Play</h2>
     <div class="row">
       <label>MIDI channel <select id="chan"></select></label>
-      <label>MIDI input <select id="midiin"><option value="">(none)</option></select></label>
-      <small id="midinote">Part 1 listens on channel 2, the rhythm part on 10.</small>
+      <small>Part 1 listens on channel 2, parts 2-8 on 3-9, the rhythm part on 10 (factory setting). Nothing is on channel 1.</small>
     </div>
+    <div class="row">
+      <button id="midi-enable">Connect a MIDI keyboard</button>
+      <label>Input <select id="midiin"><option value="all">All inputs</option></select></label>
+      <label title="Most keyboards send on channel 1, which the factory D-110 ignores"><input type="checkbox" id="remap" checked> send everything on the channel above</label>
+      <span id="midiled" title="MIDI activity">&#9679;</span>
+    </div>
+    <div class="row"><small id="midinote">Web MIDI needs Chrome, Edge or Firefox; the browser asks permission once.</small></div>
     <div id="keys"></div>
     <small>Mouse or touch the keys, or use the computer keyboard (A S D F ... for the white keys, W E T Y U for the black ones).</small>
   </section>

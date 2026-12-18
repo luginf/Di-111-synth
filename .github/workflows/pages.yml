@@ -1,0 +1,54 @@
+name: Deploy web version to GitHub Pages
+
+# The browser build (web/): the firmware core + munt compiled to WebAssembly, plus the page.
+# No ROM is built in or shipped: visitors load their own, and they stay in their browser.
+# Triggered by changes to what it is made of, or by hand (workflow_dispatch).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'plugin/Source/native/**'
+      - 'munt/**'
+      - '.github/workflows/pages.yml'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.74
+
+      - name: Build the web version
+        run: web/build_web.sh "$GITHUB_WORKSPACE/dist"
+        env:
+          BUILD_DIR: ${{ runner.temp }}/di111-web-wasm
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

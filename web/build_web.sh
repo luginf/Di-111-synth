@@ -6,7 +6,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 dist="${1:-/tmp/claude/web-dist}"
-build="${BUILD_DIR:-/tmp/claude/web-wasm2}"
+build="${BUILD_DIR:-${TMPDIR:-/tmp}/di111-web-wasm}"
 emcmake cmake -B "$build" -S "$here" -DCMAKE_BUILD_TYPE=Release >/dev/null
 nice -n 19 cmake --build "$build" --target d110_engine -j3
 mkdir -p "$dist"

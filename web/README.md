@@ -47,6 +47,21 @@ ROMs survive a reload. Not tested: Web MIDI with a real device, real audio outpu
 
     web/build_web.sh /tmp/claude/web-dist && python3 -m http.server -d /tmp/claude/web-dist 8080
 
+## MIDI keyboard
+
+"Connect a MIDI keyboard" asks the browser for Web MIDI (the permission needs a click; once granted it
+reconnects by itself). All inputs are listened to by default, with hot-plug. "Send everything on the
+channel above" (on by default) rewrites the channel of incoming messages: most keyboards send on
+channel 1, which the factory D-110 ignores. Tested in headless Chrome with simulated messages
+(remap on: peak 0.306, off: silence); no real device was available there.
+
+## GitHub Pages
+
+`.github/workflows/pages.yml` builds with emsdk 3.1.74 and deploys to
+https://luginf.github.io/Di-111-synth/ (Settings > Pages > Source: GitHub Actions). It runs on pushes
+that touch `web/`, `plugin/Source/native/`, `munt/`, or by hand. Not yet run: the local toolchain is
+emsdk-less (distro emcc 3.1.6), so the newer emsdk is unverified until the first run.
+
 ## Next
 
 Panel photo + knobs instead of the plain buttons, battery RAM persistence (the engine already

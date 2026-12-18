@@ -167,20 +167,50 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { if (held.has(e.code)) { noteOff(held.get(e.code)); held.delete(e.code); } });
 
-// Web MIDI input (Chrome, Edge, Firefox; not Safari)
-(async () => {
-  if (!navigator.requestMIDIAccess) { $('midinote').textContent = 'Web MIDI is not available in this browser: use the on-screen keyboard.'; return; }
+// Web MIDI input (Chrome, Edge, Firefox; not Safari). The permission prompt needs a click, so the
+// button asks; if the browser already remembers the permission it connects by itself at load.
+const midiSel = $('midiin'), midiNote = $('midinote'), led = $('midiled');
+let midiAccess = null, ledTimer = 0;
+state.midiIn = 0;
+function onMidiMessage(data) {
+  const status = data[0];
+  if (status === 0xF8 || status === 0xFE) return; // clock and active sensing: nothing to show
+  state.midiIn++;
+  led.classList.add('on'); clearTimeout(ledTimer); ledTimer = setTimeout(() => led.classList.remove('on'), 90);
+  if ($('remap').checked && status >= 0x80 && status < 0xF0) { // channel messages: force the channel above
+    const out = Uint8Array.from(data); out[0] = (status & 0xF0) | (Number(chan.value) - 1); midi(out);
+  } else midi(data);
+}
+state.onMidiMessage = onMidiMessage;
+function attachInputs() {
+  if (!midiAccess) return;
+  for (const i of midiAccess.inputs.values()) i.onmidimessage = (midiSel.value === 'all' || midiSel.value === i.id) ? (m) => onMidiMessage(m.data) : null;
+}
+function fillInputs() {
+  const cur = midiSel.value; midiSel.length = 1;
+  const names = [];
+  for (const i of midiAccess.inputs.values()) { const o = document.createElement('option'); o.value = i.id; o.textContent = i.name; midiSel.append(o); names.push(i.name); }
+  midiSel.value = [...midiSel.options].some((o) => o.value === cur) ? cur : 'all';
+  midiNote.textContent = names.length ? 'MIDI input connected: ' + names.join(', ') : 'Connected to the browser, but no MIDI input found: plug in your keyboard (it will appear here by itself).';
+  attachInputs();
+}
+async function connectMidi() {
+  if (!navigator.requestMIDIAccess) { midiNote.textContent = 'Web MIDI is not available in this browser (try Chrome, Edge or Firefox): use the on-screen keyboard.'; return; }
   try {
-    const access = await navigator.requestMIDIAccess({ sysex: true });
-    const sel = $('midiin');
-    const fill = () => {
-      const cur = sel.value; sel.length = 1;
-      for (const i of access.inputs.values()) { const o = document.createElement('option'); o.value = i.id; o.textContent = i.name; sel.append(o); }
-      sel.value = cur;
-    };
-    fill(); access.onstatechange = fill;
-    sel.addEventListener('change', () => {
-      for (const i of access.inputs.values()) i.onmidimessage = i.id === sel.value ? (m) => midi(m.data) : null;
-    });
-  } catch (e) { $('midinote').textContent = 'MIDI access was refused: use the on-screen keyboard.'; }
+    try { midiAccess = await navigator.requestMIDIAccess({ sysex: true }); } // SysEx lets a librarian talk to the emulator
+    catch (e) { midiAccess = await navigator.requestMIDIAccess({ sysex: false }); }
+    midiAccess.onstatechange = fillInputs;
+    fillInputs();
+    $('midi-enable').hidden = true;
+    localStorage.setItem('di111-midi', '1');
+  } catch (e) { midiNote.textContent = 'MIDI access was refused (' + (e && e.message || e) + '). Allow it in the site settings of your browser, then click the button again.'; }
+}
+$('midi-enable').addEventListener('click', connectMidi);
+midiSel.addEventListener('change', attachInputs);
+(async () => {
+  if (!navigator.requestMIDIAccess) return connectMidi();
+  try {
+    const p = await navigator.permissions.query({ name: 'midi', sysex: true });
+    if (p.state === 'granted') connectMidi();
+  } catch (e) { if (localStorage.getItem('di111-midi')) connectMidi(); }
 })();
