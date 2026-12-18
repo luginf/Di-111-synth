@@ -137,7 +137,6 @@ bool D110CoreNative::start(const std::string &romFolder, const std::string &nvra
 		midiInQueue_.clear();
 	}
 	noteQueue_.clear();
-	rhythmHintQueue_.clear();
 	for (int i = 0; i < kNumVoiceContexts; ++i) {
 		ctxNote_[i] = ctxVelocity_[i] = ctxPart_[i] = 0;
 		ctxSounding_[i] = ctxNoteFresh_[i] = false;
@@ -419,7 +418,7 @@ bool D110CoreNative::popNoteEvent(NoteEvent &out) {
 void D110CoreNative::noteWatch(uint16_t ramsOffset, u8 value) {
 	++voiceCtxWriteCount_;
 	if (verboseNoteWatchForTest)
-		std::printf("noteWatch off=%04x val=%02x\n", ramsOffset, value);
+		std::printf("noteWatch off=%04x val=%02x pc=%04x\n", ramsOffset, value, cpu_.pc());
 	if (ramsOffset >= kNoteTable && ramsOffset < kNoteTable + kNumVoiceContexts) {
 		const int ctx = ramsOffset - kNoteTable;
 		if ((value & 0x80) == 0) {
@@ -440,10 +439,14 @@ void D110CoreNative::noteWatch(uint16_t ramsOffset, u8 value) {
 		ctxPart_[ctx] = part;
 		if (ctxNoteFresh_[ctx]) {
 			u8 note = ctxNote_[ctx];
-			if (part == 8 && (note < 24 || note > 108) && !rhythmHintQueue_.empty()) {
-				note = rhythmHintQueue_.front();
-				rhythmHintQueue_.pop_front();
-			}
+			// Hi-hat choke marker: for rhythm ROM sounds r01-r03 (Rhythm Setup timbre 64-66) the
+			// firmware stores 0 or 1 in the note table (0x278B) instead of the key - ROM 0x25A2-0x25E0
+			// clears R47 and calls 0x2496, which walks the part's voices looking for that marker
+			// to choke the hats already sounding; 64/65 get marker 1, 66 gets 0. It is on purpose and the
+			// real hardware does the same. The real key is still in R45, the register the MIDI
+			// note-on handler (0x22D5) loaded it into and the one 0x2503 copies R47 from.
+			// Verified for 64-67 with native_rhythm_hat1_probe (TRACE=, REG=).
+			if (part == 8 && (note < 24 || note > 108)) note = cpu_.regFile[kNoteKeyReg];
 			if (note > 0 && note <= 127) {
 				noteQueue_.push_back({part, note, ctxVelocity_[ctx], true});
 				ctxSounding_[ctx] = true;

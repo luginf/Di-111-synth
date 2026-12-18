@@ -1837,11 +1837,12 @@ void D110AudioProcessor::forwardMidiToFirmware(const juce::MidiMessage &message)
 	    && (message.isNoteOnOrOff() || message.isAftertouch() || message.isChannelPressure()))
 		return;
 
+#ifndef D110_NATIVE_CORE
+	// MAME backend only: the native core reads the real rhythm key from the firmware's register
+	// R45 (see D110CoreNative::noteWatch), so it needs no hint and no knowledge of the rhythm channel.
 	// See D110CoreType::hintRhythmKey(): a handful of rhythm timbres make the firmware's own
 	// note-completion write carry a small placeholder instead of the real key, and this is
-	// the one place that still knows what the real key was. Channel 10 is the factory
-	// rhythm channel, the same assumption the rest of this project already makes (rhythm
-	// probes, docs) rather than something tracked per chanAssign here.
+	// the one place that still knows what the real key was.
 	//
 	// Gated to the three measured-broken timbres (64, 65, 66) specifically - NOT every
 	// rhythm hit. Queuing a hint for every drum, working ones included, was the bug a
@@ -1851,19 +1852,29 @@ void D110AudioProcessor::forwardMidiToFirmware(const juce::MidiMessage &message)
 	// wrong drum onto that key until the backlog cleared. Checking the CURRENT Rhythm Setup
 	// tembr keeps the queue holding only entries a broken completion could plausibly be
 	// asking for.
-	if (message.isNoteOn() && message.getChannel() == 10) {
+	//
+	// The rhythm channel is read live from the System area (chanAssign, 9th byte after the
+	// 8 part bytes, 0-15 = channel 1-16; factory value 9 = channel 10). It used to be
+	// hardcoded to 10, so with Part R moved to any other channel no hint was queued and
+	// r01-r03 (timbres 64-66) went silent (issue #13).
+	if (message.isNoteOn()) {
 		const int note = message.getNoteNumber();
 		if (note >= D110CoreType::kRhythmFirstKey && note < D110CoreType::kRhythmFirstKey + D110CoreType::kNumRhythmKeys) {
 			std::vector<uint8_t> ram(D110CoreType::kRamSize, 0);
 			if (core.getRam(ram.data())) {
-				const size_t at = size_t(D110CoreType::kRamRhythmTemp)
-				                + size_t(note - D110CoreType::kRhythmFirstKey) * D110CoreType::kRhythmRecord;
-				const uint8_t tembr = ram[at];
-				if (tembr == 64 || tembr == 65 || tembr == 66)
-					core.hintRhythmKey(juce::uint8(note));
+				const int rhythmChannel = (ram[size_t(D110CoreType::kRamSystem) + 13 + 8] & 0x0F) + 1;
+				if (message.getChannel() == rhythmChannel) {
+					const size_t at = size_t(D110CoreType::kRamRhythmTemp)
+					                + size_t(note - D110CoreType::kRhythmFirstKey) * D110CoreType::kRhythmRecord;
+					const uint8_t tembr = ram[at];
+					if (tembr == 64 || tembr == 65 || tembr == 66)
+						core.hintRhythmKey(juce::uint8(note));
+				}
 			}
 		}
 	}
+
+#endif
 
 	core.pushMidi(static_cast<const juce::uint8 *>(raw), size);
 }

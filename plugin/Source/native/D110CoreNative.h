@@ -187,12 +187,9 @@ public:
 	// (3125 bytes/sec, matching D110Core::kMidiBytesPerSecond) - see runForSeconds().
 	void pushMidi(const u8 *bytes, int len);
 
-	// See D110Core::hintRhythmKey() for the full story: three rhythm timbres (64/65/66)
-	// make the firmware's own note-completion write carry a placeholder instead of the
-	// real key, and the fix is to remember the key we sent and substitute it back in
-	// inside noteWatch() below. Same ring-queue shape, just a plain deque now that
-	// everything runs on one thread.
-	void hintRhythmKey(u8 note) { rhythmHintQueue_.push_back(note); }
+	// No hintRhythmKey() here any more: when the firmware hides the rhythm key behind a hi-hat
+	// choke marker, noteWatch() reads the real key straight from its register R45. (The MAME
+	// backend, D110Core, still uses its own hint queue.)
 
 	// --- note tracking (D110Core::NoteEvent / noteWatch(), ported) ---------------------
 	struct NoteEvent { u8 part; u8 note; u8 velocity; bool on; };
@@ -361,7 +358,7 @@ private:
 	bool ctxSounding_[kNumVoiceContexts] = {};
 	bool ctxNoteFresh_[kNumVoiceContexts] = {};
 	std::deque<NoteEvent> noteQueue_;
-	std::deque<u8> rhythmHintQueue_;
+	static constexpr int kNoteKeyReg = 0x45; // firmware register holding the incoming note-on key
 	uint64_t noteOnCount_ = 0, noteOffCount_ = 0;
 	uint64_t voiceCtxWriteCount_ = 0;
 
