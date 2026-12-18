@@ -9,7 +9,9 @@
   :root { color-scheme: dark; --bg:#14161a; --fg:#d8dce2; --dim:#8b93a0; --acc:#6ec27a; --line:#2a2f38; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui,sans-serif; }
-  main { max-width:900px; margin:0 auto; padding:20px 16px 60px; }
+  main { padding:20px 16px 60px; }
+  main > h1, main > p.sub, main > section { max-width:900px; margin-left:auto; margin-right:auto; }
+  main > section#panelsec { max-width:none; }
   h1 { font-size:22px; margin:0 0 4px; }
   p.sub { margin:0 0 18px; color:var(--dim); }
   section { border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:14px 0; }
@@ -72,7 +74,7 @@
     <small>Your patches, timbres and settings are saved in this browser automatically (about every 2 seconds).</small>
   </section>
 
-  <section>
+  <section id="panelsec">
     <h2>Front panel</h2>
     <div id="face"><img id="faceimg" src="panel.png" alt="D-110 front panel" draggable="false">
       <canvas id="lcd"></canvas><img id="knob" src="knob.png" alt="" draggable="false"><div id="pointer"></div></div>
