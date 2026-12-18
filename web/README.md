@@ -47,6 +47,16 @@ ROMs survive a reload. Not tested: Web MIDI with a real device, real audio outpu
 
     web/build_web.sh /tmp/claude/web-dist && python3 -m http.server -d /tmp/claude/web-dist 8080
 
+## Step 3: compact front panel and battery RAM
+
+- The panel is `docs/panel_reference_compact.png` (copied to `web/www/panel.png`) with the LCD canvas,
+  the 16 button hit areas and the VOLUME knob placed from the measured geometry
+  (`docs/panel_reference_notes.md`, X shifted by the 244 px compact cut). The LCD is drawn like the
+  desktop one: dark ink on lit green.
+- The battery RAM (32 KB) is posted by the worklet about every 2 s when it changed, stored in IndexedDB
+  and handed back at the next power on. "Reset memory" erases it. Tested: bytes written by SysEx
+  survive a power cycle; the rest of the diff is firmware scratch.
+
 ## MIDI keyboard
 
 "Connect a MIDI keyboard" asks the browser for Web MIDI (the permission needs a click; once granted it

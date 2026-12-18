@@ -24,9 +24,14 @@
   ul.status li.ok::before { content:"\2713  "; color:var(--acc); }
   ul.status li.no::before { content:"\2717  "; color:#d98a6b; }
   #lcdwrap { background:#0b1a0c; border:6px solid #1c1f25; border-radius:6px; display:inline-block; padding:8px; }
-  canvas#lcd { display:block; width:100%; max-width:560px; image-rendering:pixelated; }
   .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
-  .panel button { min-width:84px; }
+  #face { position:relative; width:100%; aspect-ratio:1497/256; user-select:none; touch-action:none; }
+  #face img#faceimg { position:absolute; inset:0; width:100%; height:100%; }
+  #face canvas, #face .hit, #face #knob, #face #pointer { position:absolute; }
+  #face .hit { cursor:pointer; border-radius:2px; }
+  #face .hit.down { background:rgba(110,194,122,.35); }
+  #face #knob { pointer-events:none; }
+  #face #pointer { pointer-events:none; background:#fff; border-radius:2px; }
   #keys { position:relative; height:120px; user-select:none; touch-action:none; margin-top:6px; }
   .key { position:absolute; top:0; background:#e8e8e8; border:1px solid #555; border-radius:0 0 4px 4px; }
   .key.black { background:#222; z-index:2; }
@@ -61,14 +66,17 @@
       <label>Volume <input id="vol" type="range" min="0" max="1.5" step="0.01" value="0.9"></label>
       <div id="meter"><div></div></div>
       <button id="panic" disabled>Panic</button>
+      <button id="resetmem" title="Forget the saved battery RAM">Reset memory</button>
     </div>
     <div id="msg"></div>
+    <small>Your patches, timbres and settings are saved in this browser automatically (about every 2 seconds).</small>
   </section>
 
   <section>
-    <h2>Display and front panel</h2>
-    <div id="lcdwrap"><canvas id="lcd" width="400" height="86"></canvas></div>
-    <div class="row panel" id="panel"></div>
+    <h2>Front panel</h2>
+    <div id="face"><img id="faceimg" src="panel.png" alt="D-110 front panel" draggable="false">
+      <canvas id="lcd"></canvas><img id="knob" src="knob.png" alt="" draggable="false"><div id="pointer"></div></div>
+    <small>Click the buttons like on the real unit (hold Write/Copy at power on, then Enter, for a factory reset). Drag the VOLUME knob up/down.</small>
   </section>
 
   <section>

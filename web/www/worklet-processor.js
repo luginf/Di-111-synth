@@ -35,11 +35,13 @@ class D110Processor extends AudioWorkletProcessor {
     };
     const r = o.roms;
     give(0, r.firmware); give(1, r.presets); give(2, r.cgrom); give(3, r.control); give(4, r.pcm); give(5, r.boss);
+    give(6, o.rams); // saved battery RAM, or none = factory fresh
     if (!M._d110_start(h, o.rate)) {
       this.port.postMessage({ type: 'error', message: M.UTF8ToString(M._d110_error(h)) });
       return;
     }
     this.left = M._malloc(128 * 4); this.right = M._malloc(128 * 4);
+    this.ramBuf = M._malloc(32768); this.lastRam = o.rams ? o.rams.slice() : null;
     this.midiBuf = M._malloc(256); this.lcdBuf = M._malloc(256);
     this.ready = true;
     this.port.postMessage({ type: 'ready' });
@@ -67,6 +69,13 @@ class D110Processor extends AudioWorkletProcessor {
         const key = lcd.join(',');
         if (key !== this.lastLcd) { this.lastLcd = key; this.port.postMessage({ type: 'lcd', data: lcd }, [lcd.buffer]); }
       }
+    }
+    if (this.blocks % 750 === 0 && M._d110_get_ram(this.h, this.ramBuf)) { // about every 2 s: save the battery RAM when it changed
+      const ram = M.HEAPU8.slice(this.ramBuf, this.ramBuf + 32768);
+      const prev = this.lastRam;
+      let same = prev && prev.length === ram.length;
+      for (let i = 0; same && i < ram.length; i++) if (prev[i] !== ram[i]) same = false;
+      if (!same) { this.lastRam = ram; this.port.postMessage({ type: 'ram', data: ram.slice() }); }
     }
     return true;
   }

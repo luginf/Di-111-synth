@@ -1,4 +1,4 @@
-import { readEntries, assemble, saveRoms, loadRoms, forgetRoms } from './roms.js';
+import { readEntries, assemble, saveRoms, loadRoms, forgetRoms, saveRam, loadRam, forgetRam } from './roms.js';
 
 const $ = (id) => document.getElementById(id);
 const state = { roms: null, ctx: null, node: null, gain: null, running: false, lcd: null, peak: 0, midiOut: [] };
@@ -49,11 +49,13 @@ async function powerOn() {
   try {
     state.ctx = new AudioContext({ latencyHint: 'interactive' });
     await state.ctx.audioWorklet.addModule('d110-worklet.js');
+    let rams = null;
+    try { rams = await loadRam(); } catch (e) { /* none */ }
     const resp = await fetch('d110.wasm');
     const module = await WebAssembly.compile(await resp.arrayBuffer());
     const node = new AudioWorkletNode(state.ctx, 'd110', {
       numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2],
-      processorOptions: { module, roms: state.roms, rate: state.ctx.sampleRate },
+      processorOptions: { module, roms: state.roms, rams, rate: state.ctx.sampleRate },
     });
     state.node = node;
     node.port.onmessage = (e) => {
@@ -61,6 +63,7 @@ async function powerOn() {
       if (m.type === 'ready') { state.running = true; msg(''); $('power').textContent = 'Power off'; $('power').disabled = false; $('panic').disabled = false; }
       else if (m.type === 'error') { msg('Could not start: ' + m.message); $('power').disabled = false; teardown(); }
       else if (m.type === 'level') { state.peak = m.peak; $('meter').firstChild.style.width = Math.min(100, m.peak * 160) + '%'; }
+      else if (m.type === 'ram') { state.ramSaves = (state.ramSaves || 0) + 1; saveRam(m.data).catch(() => {}); }
       else if (m.type === 'lcd') { state.lcd = m.data; drawLcd(m.data); }
     };
     state.gain = state.ctx.createGain();
@@ -84,47 +87,87 @@ $('power').addEventListener('click', () => {
   if (state.running) { teardown(); $('power').textContent = 'Power on'; drawLcd(null); }
   else powerOn();
 });
+$('resetmem').addEventListener('click', async () => {
+  if (!confirm('Erase the saved memory (patches, timbres, system settings) and start from factory settings?')) return;
+  await forgetRam();
+  if (state.running) { teardown(); $('power').textContent = 'Power on'; drawLcd(null); msg('Memory erased: power on again for factory settings.'); }
+});
 $('vol').addEventListener('input', () => { if (state.gain) state.gain.gain.value = Number($('vol').value); });
 
 function midi(bytes) { if (state.node && state.running) state.node.port.postMessage({ type: 'midi', data: Uint8Array.from(bytes) }); }
 state.midi = midi;
 $('panic').addEventListener('click', () => { for (let c = 0; c < 16; c++) { midi([0xB0 | c, 123, 0]); midi([0xB0 | c, 120, 0]); } });
 
-// ---------------------------------------------------------------- LCD
+// ---------------------------------------------------------------- compact front panel
+// Geometry measured on the photo (docs/panel_reference_notes.md), in its 2124 x 256 reference space;
+// the compact photo drops the first 244 px, so X is shifted (kCompactLeftCutEnd) and everything
+// sits left of the cut-out memory card section.
+const REF_W = 1497, REF_H = 256, CUT = 244;
+const face = $('face');
+const px = (x, y, w, h, el) => {
+  el.style.left = (x - CUT) / REF_W * 100 + '%'; el.style.top = y / REF_H * 100 + '%';
+  el.style.width = w / REF_W * 100 + '%'; el.style.height = h / REF_H * 100 + '%';
+};
+// LCD: dark ink on a lit green field, no unlit dot grid (matches the real glass)
 const lcd = $('lcd'), lg = lcd.getContext('2d');
-const COLS = 16, LINES = 2, ROWS = 8, DOT = 4, GAP = 1, CHAR_W = 6 * DOT + 2, CHAR_H = 9 * DOT + 4;
-lcd.width = COLS * CHAR_W + 8; lcd.height = LINES * CHAR_H + 8;
+const LCD = { x: 604, y: 95, w: 247, h: 60, c0: 6.7, cell: 14.408, l0: 4.1, step: 26.35, dw: 2.401, dh: 2.7 };
+const Q = 4; lcd.width = LCD.w * Q; lcd.height = LCD.h * Q;
+px(LCD.x, LCD.y, LCD.w, LCD.h, lcd);
 function drawLcd(data) {
-  lg.fillStyle = '#0c1d0d'; lg.fillRect(0, 0, lcd.width, lcd.height);
-  for (let line = 0; line < LINES; line++)
-    for (let col = 0; col < COLS; col++)
+  lg.fillStyle = data ? '#6AB81F' : '#2c4a12'; lg.fillRect(0, 0, lcd.width, lcd.height);
+  if (!data) return;
+  lg.fillStyle = '#05230A';
+  const gx = LCD.dw * 0.1, gy = LCD.dh * 0.1;
+  for (let line = 0; line < 2; line++)
+    for (let col = 0; col < 16; col++)
       for (let row = 0; row < 7; row++) {
-        const bits = data ? data[(line * COLS + col) * ROWS + row] : 0;
-        for (let d = 0; d < 5; d++) {
-          const on = (bits >> (4 - d)) & 1;
-          lg.fillStyle = on ? '#9dff8a' : '#12280f';
-          lg.fillRect(4 + col * CHAR_W + d * DOT, 4 + line * CHAR_H + row * DOT, DOT - GAP, DOT - GAP);
-        }
+        const bits = data[(line * 16 + col) * 8 + row];
+        for (let d = 0; d < 5; d++) if ((bits >> (4 - d)) & 1)
+          lg.fillRect((LCD.c0 + col * LCD.cell + d * LCD.dw + gx / 2) * Q, (LCD.l0 + line * LCD.step + row * LCD.dh + gy / 2) * Q, (LCD.dw - gx) * Q, (LCD.dh - gy) * Q);
       }
 }
 drawLcd(null);
 
-// ---------------------------------------------------------------- front panel buttons
-// D110CoreNative::buttonIndex(port, bit) = port * 8 + bit
-const BUTTONS = [
-  ['Exit', 0, 7], ['Patch', 0, 6], ['Timbre', 0, 5], ['Part +', 0, 4], ['Group +', 0, 3], ['Bank +', 0, 2], ['Number +', 0, 1], ['Write/Copy', 0, 0],
-  ['Edit', 1, 7], ['Part', 1, 6], ['System', 1, 5], ['Part -', 1, 4], ['Group -', 1, 3], ['Bank -', 1, 2], ['Number -', 1, 1], ['Enter', 1, 0],
-];
-for (const [name, port, bit] of BUTTONS) {
-  const b = document.createElement('button');
-  b.textContent = name;
-  const index = port * 8 + bit;
-  const send = (down) => { if (state.node && state.running) state.node.port.postMessage({ type: 'button', index, down }); };
-  b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); send(true); });
-  b.addEventListener('pointerup', () => send(false));
-  b.addEventListener('pointercancel', () => send(false));
-  $('panel').append(b);
+// 16 caps, all 63 x 26. index = port * 8 + bit (D110CoreNative::buttonIndex)
+const COLS = [959, 1033, 1107, 1180, 1253, 1327, 1399, 1473], ROWS = [80, 168];
+const NAMES = [['Exit', 'Patch', 'Timbre', 'Part +', 'Group +', 'Bank +', 'Number +', 'Write/Copy'],
+               ['Edit', 'Part', 'System', 'Part -', 'Group -', 'Bank -', 'Number -', 'Enter']];
+for (let r = 0; r < 2; r++) for (let c = 0; c < 8; c++) {
+  const el = document.createElement('div'); el.className = 'hit'; el.title = NAMES[r][c];
+  px(COLS[c], ROWS[r], 63, 26, el);
+  const index = r * 8 + (7 - c);
+  const send = (down) => { el.classList.toggle('down', down); if (state.node && state.running) state.node.port.postMessage({ type: 'button', index, down }); };
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.setPointerCapture(e.pointerId); send(true); });
+  el.addEventListener('pointerup', () => send(false));
+  el.addEventListener('pointercancel', () => send(false));
+  face.append(el);
 }
+
+// VOLUME knob: disc sprite with a drawn pointer, vertical drag
+const KNOB = { cx: 367.5, cy: 149, hit: 34, min: -146.74, max: 149.96 };
+const knob = $('knob'), pointer = $('pointer');
+px(KNOB.cx - 32.5, KNOB.cy - 32.5, 65, 65, knob);
+const knobHit = document.createElement('div'); knobHit.className = 'hit'; knobHit.title = 'Volume'; knobHit.style.borderRadius = '50%';
+px(KNOB.cx - KNOB.hit, KNOB.cy - KNOB.hit, KNOB.hit * 2, KNOB.hit * 2, knobHit); face.append(knobHit);
+const VMAX = 1.5;
+function drawKnob() {
+  const f = Math.min(1, Math.max(0, Number($('vol').value) / VMAX));
+  const deg = KNOB.min + f * (KNOB.max - KNOB.min), r0 = 8, r1 = 25;
+  pointer.style.width = 3 / REF_W * 100 + '%'; pointer.style.height = (r1 - r0) / REF_H * 100 + '%';
+  px(KNOB.cx - 1.5, KNOB.cy - r1, 3, r1 - r0, pointer);
+  pointer.style.transformOrigin = `50% ${r1 / (r1 - r0) * 100}%`;
+  pointer.style.transform = `rotate(${deg}deg)`;
+}
+let drag = null;
+knobHit.addEventListener('pointerdown', (e) => { knobHit.setPointerCapture(e.pointerId); drag = { y: e.clientY, v: Number($('vol').value) }; });
+knobHit.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const v = Math.min(VMAX, Math.max(0, drag.v + (drag.y - e.clientY) / 150 * VMAX));
+  $('vol').value = v; $('vol').dispatchEvent(new Event('input'));
+});
+knobHit.addEventListener('pointerup', () => { drag = null; });
+$('vol').addEventListener('input', drawKnob);
+drawKnob();
 
 // ---------------------------------------------------------------- keyboard and MIDI
 const chan = $('chan');

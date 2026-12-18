@@ -13,5 +13,5 @@ mkdir -p "$dist"
 cp "$build/d110_engine.wasm" "$dist/d110.wasm"
 # One worklet module: the Emscripten glue (a plain script defining createD110) followed by the processor.
 cat "$build/d110_engine.js" "$here/www/worklet-processor.js" > "$dist/d110-worklet.js"
-cp "$here/www/index.html" "$here/www/app.js" "$here/www/roms.js" "$dist/"
+cp "$here/www/index.html" "$here/www/app.js" "$here/www/roms.js" "$here/www/panel.png" "$here/www/knob.png" "$dist/"
 echo "built $dist"

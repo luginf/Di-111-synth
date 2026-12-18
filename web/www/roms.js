@@ -119,3 +119,17 @@ export async function forgetRoms() {
   const d = await db();
   return new Promise((res, rej) => { const t = d.transaction(STORE, 'readwrite'); t.objectStore(STORE).delete('roms'); t.oncomplete = res; t.onerror = () => rej(t.error); });
 }
+
+// Battery RAM (patches, timbres, system settings the unit keeps between sessions), 32 KB.
+export async function saveRam(ram) {
+  const d = await db();
+  return new Promise((res, rej) => { const t = d.transaction(STORE, 'readwrite'); t.objectStore(STORE).put(ram, 'ram'); t.oncomplete = res; t.onerror = () => rej(t.error); });
+}
+export async function loadRam() {
+  const d = await db();
+  return new Promise((res, rej) => { const q = d.transaction(STORE).objectStore(STORE).get('ram'); q.onsuccess = () => res(q.result || null); q.onerror = () => rej(q.error); });
+}
+export async function forgetRam() {
+  const d = await db();
+  return new Promise((res, rej) => { const t = d.transaction(STORE, 'readwrite'); t.objectStore(STORE).delete('ram'); t.oncomplete = res; t.onerror = () => rej(t.error); });
+}
