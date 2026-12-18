@@ -13,6 +13,13 @@ emulated LA32 sound engine ([munt](https://github.com/munt/munt)). The plugin op
 switched on, exactly like the hardware. See [`docs/architecture.md`](docs/architecture.md) for
 how the two halves fit together, what the extended editor drawer does, and known limits.
 
+## Try it in your browser
+
+**https://luginf.github.io/Di-111-synth/** - the same firmware and sound engine compiled to WebAssembly:
+front panel, on-screen keyboard, Web MIDI keyboard input, SysEx file sending, patches kept in the
+browser. You still bring your own ROM files: they are read locally by the page and never uploaded.
+Work in progress (no editor or sequencer yet); see [`web/README.md`](web/README.md).
+
 ## Get started
 
 You need your own **D-110 ROM dumps** - copyrighted Roland firmware, **not included** here.
