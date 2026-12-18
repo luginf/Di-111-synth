@@ -31,6 +31,11 @@ public:
 	explicit D110SequencerTrackerPanel(D110SequencerHost &);
 	~D110SequencerTrackerPanel() override;
 
+	// Same contract as D110SequencerGridPanel::onBarMenuButtonExtra: set, a bar-menu button (☰)
+	// appears in the transport row's last column, holding first/last bar plus whatever this
+	// appends (the desktop plugin puts the MIDI file / song slot / snapshot actions there).
+	std::function<void(juce::PopupMenu &)> onBarMenuButtonExtra;
+
 	void paint(juce::Graphics &) override;
 	void resized() override;
 	void mouseDown(const juce::MouseEvent &) override;
@@ -161,6 +166,8 @@ private:
 	float scrollX = 0.0f;
 	int lastBar = -1;
 	int builtTrackCount = 0;
+	bool builtWithBarMenu = false;
+	void showBarMenu();
 
 	std::set<int> heldEntryNotes; // played notes still down: the cursor moves when all are up
 	int chordRow = 0;

@@ -621,6 +621,81 @@ void D110SequencerPanel::showSaveMenu() {
 		});
 }
 
+// The single-song MIDI file choosers behind the LOAD / SAVE buttons, also reachable from the
+// file menu the tracker and piano roll views offer (addFileMenuItems()).
+void D110SequencerPanel::chooseMidiFileToLoad() {
+	// "*.MID" alongside "*.mid" because Linux's native picker (zenity/kdialog) matches
+	// filters with a case-sensitive glob - see PluginEditor.cpp's SysEx-import chooser
+	// (TieredNativeFileChooser) for the fuller explanation and its own "*.*" fallback,
+	// deliberately not duplicated here to keep this dialog's default filter narrow.
+	auto *chooser = new juce::FileChooser("Load a MIDI file into the sequencer", processor.getLastDialogDir(), "*.mid;*.MID");
+	chooser->launchAsync(
+		juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+		[this, chooser](const juce::FileChooser &fc) {
+			const auto url = fc.getURLResult();
+			if (url != juce::URL())
+				withLocalFileForLoad(url, [this](const juce::File &file) {
+					processor.setLastDialogDir(file.getParentDirectory());
+					engine().loadMidiFile(file);
+				});
+			delete chooser;
+			repaint();
+		});
+}
+
+void D110SequencerPanel::chooseMidiFileToSave() {
+	auto *chooser = new juce::FileChooser("Save the sequencer as a MIDI file", processor.getLastDialogDir(), "*.mid;*.MID");
+	chooser->launchAsync(
+		juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
+			| juce::FileBrowserComponent::warnAboutOverwriting,
+		[this, chooser](const juce::FileChooser &fc) {
+			const auto url = fc.getURLResult();
+			if (url != juce::URL())
+				withLocalFileForSave(url, "mid", [this](const juce::File &file) {
+					processor.setLastDialogDir(file.getParentDirectory());
+					engine().saveMidiFile(file);
+				});
+			delete chooser;
+		});
+}
+
+// What the tracker and piano roll views have no toolbar buttons for: the file and song-slot
+// actions the normal view's LOAD/SAVE buttons and song-slot right-click menu carry. The
+// normal panel stays alive (hidden) behind those views, so its own choosers and confirmation
+// dialogs are reused as they are rather than duplicated.
+void D110SequencerPanel::addFileMenuItems(juce::PopupMenu &m) {
+	auto &eng = engine();
+	m.addItem("Load MIDI file (current song)...", [this] { chooseMidiFileToLoad(); });
+	m.addItem("Save MIDI file (current song)...", [this] { chooseMidiFileToSave(); });
+	m.addSeparator();
+	m.addItem("Load all 4 songs...", [this] { showLoadMenu(); });
+	m.addItem("Save all 4 songs...", [this] { showSaveMenu(); });
+
+	const int current = eng.getCurrentSongSlot();
+	juce::PopupMenu copy;
+	for (int s = 0; s < D110SequencerEngine::kNumSongSlots; ++s) {
+		if (s == current) continue;
+		copy.addItem("Slot " + juce::String(s + 1) + (eng.songSlotHasContent(s) ? " (overwrites it)" : juce::String()),
+		             [this, s] { confirmCopySongTo(s); });
+	}
+	m.addSeparator();
+	m.addSubMenu("Copy this song to", copy);
+
+	if (processor.supportsSoundSnapshots()) {
+		juce::PopupMenu snap;
+		for (int s = 0; s < D110SequencerEngine::kNumSongSlots; ++s) {
+			snap.addItem("Store current sounds in Slot " + juce::String(s + 1)
+			                 + (processor.hasSoundSnapshot(s) ? " (overwrites it)" : juce::String()),
+			             [this, s] { processor.storeSoundSnapshotForSlot(s); repaint(); });
+		}
+		snap.addSeparator();
+		for (int s = 0; s < D110SequencerEngine::kNumSongSlots; ++s)
+			snap.addItem("Load Slot " + juce::String(s + 1) + "'s stored sounds", processor.hasSoundSnapshot(s),
+			             false, [this, s] { confirmLoadSoundSnapshot(s); });
+		m.addSubMenu("Sound snapshot", snap);
+	}
+}
+
 void D110SequencerPanel::showQuantizeMenu(int track) {
 	using d110seq::QuantizeGrid;
 	const auto current = engine().getTrackQuantize(track);
@@ -1818,40 +1893,12 @@ void D110SequencerPanel::mouseDown(const juce::MouseEvent &e) {
 		// time, so the second one breaks the first's own callback and the file you picked
 		// never actually loads. Alan hit exactly this, 2026-08-22.
 		++longPressToken;
-		// "*.MID" alongside "*.mid" because Linux's native picker (zenity/kdialog) matches
-		// filters with a case-sensitive glob - see PluginEditor.cpp's SysEx-import chooser
-		// (TieredNativeFileChooser) for the fuller explanation and its own "*.*" fallback,
-		// deliberately not duplicated here to keep this dialog's default filter narrow.
-		auto *chooser = new juce::FileChooser("Load a MIDI file into the sequencer", processor.getLastDialogDir(), "*.mid;*.MID");
-		chooser->launchAsync(
-			juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
-			[this, chooser](const juce::FileChooser &fc) {
-				const auto url = fc.getURLResult();
-				if (url != juce::URL())
-					withLocalFileForLoad(url, [this](const juce::File &file) {
-						processor.setLastDialogDir(file.getParentDirectory());
-						engine().loadMidiFile(file);
-					});
-				delete chooser;
-				repaint();
-			});
+		chooseMidiFileToLoad();
 		return;
 	}
 	if (saveBounds.contains(p)) {
 		++longPressToken; // see loadBounds' own comment just above
-		auto *chooser = new juce::FileChooser("Save the sequencer as a MIDI file", processor.getLastDialogDir(), "*.mid;*.MID");
-		chooser->launchAsync(
-			juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
-				| juce::FileBrowserComponent::warnAboutOverwriting,
-			[this, chooser](const juce::FileChooser &fc) {
-				const auto url = fc.getURLResult();
-				if (url != juce::URL())
-					withLocalFileForSave(url, "mid", [this](const juce::File &file) {
-						processor.setLastDialogDir(file.getParentDirectory());
-						engine().saveMidiFile(file);
-					});
-				delete chooser;
-			});
+		chooseMidiFileToSave();
 		return;
 	}
 

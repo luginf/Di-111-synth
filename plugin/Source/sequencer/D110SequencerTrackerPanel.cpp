@@ -274,6 +274,17 @@ void D110SequencerTrackerPanel::addButton(juce::Rectangle<float> bounds, std::fu
 	buttons.push_back(std::move(b));
 }
 
+void D110SequencerTrackerPanel::showBarMenu() {
+	juce::PopupMenu m;
+	m.addItem("First bar", [this] { engine().gotoBar(1); repaint(); });
+	m.addItem("Last bar", [this] { engine().gotoBar(engine().getBarCount()); repaint(); });
+	if (onBarMenuButtonExtra) {
+		m.addSeparator();
+		onBarMenuButtonExtra(m);
+	}
+	m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this).withMousePosition());
+}
+
 void D110SequencerTrackerPanel::toggleRecord() {
 	auto &e = engine();
 	if (e.isRecording()) { e.stopRecording(); return; }
@@ -348,6 +359,10 @@ void D110SequencerTrackerPanel::buildLayout() {
 		          e.gotoBar(juce::jmin(e.getBarCount() + 1, e.getCurrentBar() + 1));
 	          },
 	          {}, {}, [this] { engine().gotoBar(engine().getBarCount()); });
+	builtWithBarMenu = bool(onBarMenuButtonExtra);
+	if (builtWithBarMenu)
+		addButton(colT(0.958f, 0.042f), [] { return juce::String::fromUTF8("\xe2\x98\xb0"); }, // U+2630
+		          [this] { showBarMenu(); });
 
 	auto area = full.reduced(kPad, 2.0f);
 	auto row2 = area.removeFromTop(kBtnRowH);
@@ -819,7 +834,7 @@ void D110SequencerTrackerPanel::timerCallback() {
 	auto &eng = engine();
 	if (auditionNote >= 0 && juce::Time::getMillisecondCounter() >= auditionOffAt) stopAudition();
 	bool changed = false;
-	if (eng.activeTrackCount() != builtTrackCount) {
+	if (eng.activeTrackCount() != builtTrackCount || bool(onBarMenuButtonExtra) != builtWithBarMenu) {
 		buildLayout();
 		changed = true;
 	}

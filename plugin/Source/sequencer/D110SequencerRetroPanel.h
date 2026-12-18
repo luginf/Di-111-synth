@@ -47,6 +47,11 @@ public:
 	bool keyPressed(const juce::KeyPress &) override;
 	void visibilityChanged() override;
 
+	// Same contract as D110SequencerGridPanel::onBarMenuButtonExtra: set, a bar-menu button
+	// (U+2630) takes a narrow column at the right edge, holding first/last bar plus whatever
+	// this appends (the file / view-switch items shared by every sequencer view).
+	std::function<void(juce::PopupMenu &)> onBarMenuButtonExtra;
+
 	// Same reference footprint as D110SequencerPanel::kRefH - lets both views share one
 	// drawer-height calculation in the owning editor/window, regardless of which is
 	// visible. The retro content itself is a compact LCD+button cluster, centred within
@@ -335,6 +340,9 @@ private:
 	// EXIT are the same action under the hood, only the on-screen label changed (Alan's
 	// request, 2026-08-23).
 	juce::Rectangle<float> lcdBounds;
+	juce::Rectangle<float> menuBounds;
+	bool builtWithBarMenu = false;
+	void showBarMenu();
 	juce::Rectangle<float> stopBounds, playBounds, recBounds;
 	juce::Rectangle<float> upBounds, downBounds, leftBounds, rightBounds, enterBounds, exitBounds;
 

@@ -48,6 +48,11 @@ public:
 	// on the desktop plugin or Nonet Sequencer, neither of which sets it.
 	std::function<void(juce::PopupMenu &)> onBarMenuButtonExtra;
 
+	// Appends the MIDI file / song slot / sound snapshot actions to a menu. For the tracker and
+	// piano roll views, which have no LOAD/SAVE buttons of their own (they reuse this panel's
+	// choosers and dialogs; it stays alive, hidden, behind them).
+	void addFileMenuItems(juce::PopupMenu &m);
+
 	// Android app only: when set, a mode-switch button (cycles front panel / sequencer /
 	// soundbanks, see AppModeIcons.h) takes a column just left of the bar-menu button, and the
 	// other transport columns squeeze a little to make room. Unset on the desktop.
@@ -104,6 +109,8 @@ private:
 	// page 0 always, 7 (kMaxTracks - kNumTracks) on page 1.
 	int rowsOnCurrentPage() const;
 	void showBarMenu();
+	void chooseMidiFileToLoad();
+	void chooseMidiFileToSave();
 	void promptForBar();
 	// Bridges a FileChooser URL result to plain juce::File-based load/save actions
 	// (D110SequencerEngine::loadMidiFile/saveMidiFile, D110SequencerHost::importSequencerSongs/

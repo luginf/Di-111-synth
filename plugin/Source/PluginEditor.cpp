@@ -4530,6 +4530,24 @@ D110AudioProcessorEditor::D110AudioProcessorEditor(D110AudioProcessor &p)
 	addChildComponent(sequencerTrackerPanel); // ... or the tracker
 	addChildComponent(sequencerHelp);         // covers the whole editor while open
 	sequencerTrackerPanel.isCovered = [this] { return sequencerHelp.isVisible(); };
+	// One bar-menu button (U+2630) in every sequencer view, with the same shared items after
+	// each view's own: MIDI file / song slot / sound snapshot actions, then the view switch.
+	// The classic view lists its extras (go to bar, punch in, bar edits) first.
+	auto sequencerMenuItems = [this](juce::PopupMenu &m) {
+		sequencerPanel.addFileMenuItems(m);
+#if JucePlugin_Build_Standalone
+		m.addSeparator();
+		seqview::addSubmenu(m, seqview::current(processor), [this](seqview::View v) {
+			seqview::apply(processor, v);
+			if (panel.onSequencerModeChanged) panel.onSequencerModeChanged();
+		}, "Sequencer view", true);
+		m.addItem("Sequencer help... (F1)", [this] { if (panel.onSequencerHelp) panel.onSequencerHelp(); });
+#endif
+	};
+	sequencerPanel.onBarMenuButtonExtra = sequencerMenuItems;
+	sequencerRetroPanel.onBarMenuButtonExtra = sequencerMenuItems;
+	sequencerGridPanel.onBarMenuButtonExtra = sequencerMenuItems;
+	sequencerTrackerPanel.onBarMenuButtonExtra = sequencerMenuItems;
 	panel.onSequencerHelp = [this] { showSequencerHelp(); };
 #endif
 	// The card is added last and so lies on top of both - the unit and the drawer.

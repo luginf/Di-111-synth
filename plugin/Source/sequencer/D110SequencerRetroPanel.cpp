@@ -120,7 +120,19 @@ juce::String D110SequencerRetroPanel::defaultTrackLabel(int t) {
 
 void D110SequencerRetroPanel::timerCallback() {
 	auto &eng = engine();
+	if (bool(onBarMenuButtonExtra) != builtWithBarMenu) resized();
 	if (eng.isPlaying() || eng.isStepRecording() || eng.isPrecounting()) repaint();
+}
+
+void D110SequencerRetroPanel::showBarMenu() {
+	juce::PopupMenu m;
+	m.addItem("First bar", [this] { engine().gotoBar(1); repaint(); });
+	m.addItem("Last bar", [this] { engine().gotoBar(engine().getBarCount()); repaint(); });
+	if (onBarMenuButtonExtra) {
+		m.addSeparator();
+		onBarMenuButtonExtra(m);
+	}
+	m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(this).withMousePosition());
 }
 
 // ---------------------------------------------------------------------------
@@ -517,6 +529,7 @@ void D110SequencerRetroPanel::mouseDown(const juce::MouseEvent &e) {
 	const auto p = e.position;
 	if (e.mods.isPopupMenu() && stopBounds.contains(p)) { d110seq::showTransportMenu(processor); return; }
 	if (e.mods.isPopupMenu() && playBounds.contains(p)) { d110seq::showTransportMenu(processor); return; }
+	if (builtWithBarMenu && menuBounds.contains(p)) { showBarMenu(); return; }
 	if (stopBounds.contains(p)) { pressStop(); return; }
 	if (playBounds.contains(p)) { pressPlay(); return; }
 	if (recBounds.contains(p)) { pressRec(); return; }
@@ -1746,6 +1759,15 @@ void D110SequencerRetroPanel::resized() {
 	if (area.getWidth() < 1.0f || area.getHeight() < 1.0f) return;
 	area = area.reduced(8.0f, 5.0f);
 
+	// The bar-menu button gets its own narrow column, so it can never overlap the D-pad.
+	builtWithBarMenu = bool(onBarMenuButtonExtra);
+	menuBounds = {};
+	if (builtWithBarMenu) {
+		auto col = area.removeFromRight(34.0f);
+		area.removeFromRight(4.0f);
+		menuBounds = col.removeFromTop(34.0f).reduced(2.0f);
+	}
+
 	if (area.getWidth() >= area.getHeight()) {
 		// Landscape-ish (wider than tall - most desktop/Nonet Sequencer windows, Android
 		// landscape): three columns sharing one horizontal band - transport (STOP on top,
@@ -1816,6 +1838,7 @@ void D110SequencerRetroPanel::paintButtons(juce::Graphics &g) {
 	// match BACK's own 4-character width.
 	paintRetroButton(g, enterBounds, "ENT", false);
 	paintRetroButton(g, exitBounds, "BACK", false); // exitBounds is the BACK button - see the .h
+	if (builtWithBarMenu) paintRetroButton(g, menuBounds, juce::String::fromUTF8("\xe2\x98\xb0"), false); // U+2630
 }
 
 void D110SequencerRetroPanel::paintLcd(juce::Graphics &g, juce::Rectangle<float> area) {
