@@ -1710,7 +1710,13 @@ void D110AudioProcessor::handleIncomingMidiMessage(const juce::MidiMessage &mess
 	// use (a MIDI write is a handful of bytes; every backend here hands it off without
 	// blocking), just guarded by the same lock since a UI action can change osMidiOut
 	// concurrently with this running.
-	{
+	//
+	// Channel mode messages (controllers 120-127: all sound/notes off, reset controllers, LOCAL
+	// CONTROL, omni/mono/poly) are NOT echoed: they configure whatever receives them rather than
+	// carry music, and when the Out port is the same keyboard that feeds the In port, echoing its
+	// own Local Control back flips its local setting again (reported on issue #13, standalone only).
+	const bool channelMode = message.isController() && message.getControllerNumber() >= 120;
+	if (!channelMode) {
 		const juce::ScopedLock midiOutLock(osMidiLock);
 		if (osMidiOut != nullptr) osMidiOut->sendMessageNow(message);
 	}

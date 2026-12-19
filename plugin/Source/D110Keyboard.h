@@ -2,6 +2,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#include <array>
 #include <map>
 #include <set>
 #include <vector>
@@ -127,6 +128,7 @@ private:
 	// it to keep the menu's own checkbox honest - see both their own comments.
 	std::set<int> heldNotes;
 
+	std::array<uint16_t, 128> sentMask{}; // per note: channels (bit 0 = ch 1) its note-on went out on
 	int midiChannel = 1;        // 1..16 - which channel injectTestNote() targets
 	// When on, every note is forced onto midiChannel; when off, it broadcasts to all 16 at
 	// once instead (named "Omni" until 2026-08-25 - see D110KeyboardHost.h's own comment on

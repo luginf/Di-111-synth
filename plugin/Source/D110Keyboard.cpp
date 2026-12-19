@@ -73,11 +73,19 @@ D110Keyboard::~D110Keyboard() {
 }
 
 void D110Keyboard::sendNote(int note, float velocity, bool on) {
-	if (midiRemap) {
-		host.injectTestNote(midiChannel, note, velocity, on);
-	} else {
-		for (int ch = 1; ch <= 16; ++ch) host.injectTestNote(ch, note, velocity, on);
+	// A note-off must go to exactly the channels its note-on went to, whatever MIDI Remap or the
+	// channel are set to by then (toggling them while a note is held used to leave it stuck:
+	// the note-on went out on all 16 channels, the note-off on one).
+	const bool valid = note >= 0 && note < 128;
+	const uint16_t wanted = midiRemap ? uint16_t(1u << (juce::jlimit(1, 16, midiChannel) - 1)) : uint16_t(0xFFFF);
+	uint16_t mask = wanted;
+	if (valid) {
+		if (on) sentMask[note] |= wanted;
+		else if (sentMask[note] != 0) mask = sentMask[note];
+		if (!on) sentMask[note] = 0;
 	}
+	for (int ch = 1; ch <= 16; ++ch)
+		if (mask & (1u << (ch - 1))) host.injectTestNote(ch, note, velocity, on);
 }
 
 void D110Keyboard::releaseAllPcNotes() {
