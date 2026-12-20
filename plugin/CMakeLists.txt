@@ -269,7 +269,8 @@ juce_add_plugin(D110EmulatorNative
     COMPANY_NAME "DIY"
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
-    NEEDS_MIDI_OUTPUT FALSE
+    # The firmware's MIDI OUT (RQ1 answers as DT1 SysEx) goes to the host - processBlock().
+    NEEDS_MIDI_OUTPUT TRUE
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     COPY_PLUGIN_AFTER_BUILD TRUE
@@ -1716,6 +1717,12 @@ add_executable(d110_native_nvram native_nvram_probe.cpp
     Source/native/mcs96_cpu.cpp Source/native/d110_bus.cpp Source/native/msm6222b.cpp
     Source/native/D110CoreNative.cpp Source/native/ram_mirror.cpp)
 target_include_directories(d110_native_nvram PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+
+# Firmware MIDI OUT: does an RQ1 get its DT1 answer on popMidiOut(), as on a real D-110.
+add_executable(d110_rq1_probe rq1_probe.cpp
+    Source/native/mcs96_cpu.cpp Source/native/d110_bus.cpp Source/native/msm6222b.cpp
+    Source/native/D110CoreNative.cpp Source/native/ram_mirror.cpp)
+target_include_directories(d110_rq1_probe PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 
 # Phase 3 gate, RAM-mirror half: does popSysex() actually hand back well-formed DT1 messages
 # once the native core is past its boot-settle resync.

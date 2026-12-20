@@ -92,6 +92,12 @@ bool D110CoreNative::startFromMemory(std::vector<uint8_t> firmware, std::vector<
                                      std::vector<uint8_t> memcs) {
 	lastStartError_.clear();
 
+	// Firmware MIDI OUT: collected for popMidiOut(); a full buffer drops bytes (never blocks).
+	midiOutLen_ = 0;
+	cpu_.serialTxCb = [this](u8 b) {
+		if (midiOutLen_ < int(sizeof(midiOut_))) midiOut_[midiOutLen_++] = b;
+	};
+
 	bus_.setFirmwareRom(firmware.data(), firmware.size());
 	bus_.setPresetsRom(presets.data(), presets.size());
 	// cgromStorage_ keeps the bytes alive for the bus/LCD's raw pointer - see header.
@@ -414,6 +420,15 @@ void D110CoreNative::pushMidi(const u8 *bytes, int len) {
 	if (len > 0) lastMidiByteSeconds_ = elapsedSeconds_;
 	std::lock_guard<std::mutex> lk(midiInMutex_);
 	for (int i = 0; i < len; ++i) midiInQueue_.push_back(bytes[i]);
+}
+
+int D110CoreNative::popMidiOut(u8 *out, int max) {
+	const int n = std::min(midiOutLen_, max);
+	if (n <= 0) return 0;
+	std::memcpy(out, midiOut_, size_t(n));
+	std::memmove(midiOut_, midiOut_ + n, size_t(midiOutLen_ - n));
+	midiOutLen_ -= n;
+	return n;
 }
 
 bool D110CoreNative::popNoteEvent(NoteEvent &out) {
