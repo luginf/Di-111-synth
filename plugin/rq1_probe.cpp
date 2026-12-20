@@ -5,6 +5,7 @@
 #include "Source/native/D110CoreNative.h"
 
 #include <cstdio>
+#include <string>
 #include <vector>
 
 namespace {
@@ -48,9 +49,33 @@ void rq1(D110CoreNative &core, uint8_t a0, uint8_t a1, uint8_t a2, int size, con
 }
 } // namespace
 
+// "full" mode: one RQ1, every DT1 of the answer printed whole ("DT1 <hex>"), until 0.5 s without bytes
+void rq1Full(D110CoreNative &core, uint8_t a0, uint8_t a1, uint8_t a2, int size) {
+	std::vector<uint8_t> m = {0xF0, 0x41, 0x10, 0x16, 0x11, a0, a1, a2,
+	                          uint8_t((size >> 14) & 127), uint8_t((size >> 7) & 127), uint8_t(size & 127)};
+	m.push_back(uint8_t(rolandSum(m, 5, m.size())));
+	m.push_back(0xF7);
+	core.pushMidi(m.data(), int(m.size()));
+	std::vector<uint8_t> got;
+	uint8_t buf[1024];
+	int quiet = 0;
+	for (int t = 0; t < 3000 && (got.empty() || quiet < 50); ++t) {   // 10 ms steps, max 30 s
+		core.runForSeconds(0.01);
+		int n, any = 0;
+		while ((n = core.popMidiOut(buf, int(sizeof(buf)))) > 0) { got.insert(got.end(), buf, buf + n); any = 1; }
+		quiet = any ? 0 : quiet + 1;
+	}
+	for (size_t i = 0; i < got.size(); ++i) {
+		if (got[i] != 0xF0) continue;
+		std::printf("DT1");
+		for (; i < got.size(); ++i) { std::printf(" %02X", got[i]); if (got[i] == 0xF7) break; }
+		std::printf("\n");
+	}
+}
+
 int main(int argc, char **argv) {
 	std::setvbuf(stdout, nullptr, _IONBF, 0);
-	if (argc < 3) { std::printf("usage: d110_rq1_probe <roms> <nvram copy>\n"); return 2; }
+	if (argc < 3) { std::printf("usage: d110_rq1_probe <roms> <nvram copy> [full]\n"); return 2; }
 	D110CoreNative core;
 	if (!core.start(argv[1], argv[2])) { std::printf("start failed\n"); return 1; }
 	core.runForSeconds(4.0);   // boot
@@ -58,6 +83,11 @@ int main(int argc, char **argv) {
 	int boot = 0, n;
 	while ((n = core.popMidiOut(buf, int(sizeof(buf)))) > 0) boot += n;
 	std::printf("boot: %d bytes on MIDI OUT\n", boot);
+	if (argc > 3 && std::string(argv[3]) == "full") {   // every Tone and Timbre memory entry, whole
+		for (int t = 0; t < 64; ++t) rq1Full(core, 0x08, uint8_t(t * 2), 0x00, 246);
+		rq1Full(core, 0x05, 0x00, 0x00, 64 * 8);
+		return 0;
+	}
 	rq1(core, 0x08, 0x00, 0x00, 0x00F6, "Tone memory 1");
 	rq1(core, 0x05, 0x00, 0x00, 0x0010, "Timbre memory 1-2");
 	rq1(core, 0x10, 0x00, 0x00, 0x0017, "System area");
