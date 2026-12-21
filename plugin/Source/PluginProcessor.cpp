@@ -1510,6 +1510,12 @@ void D110AudioProcessor::processBlockInner(juce::AudioBuffer<float> &buffer, juc
 			synth->playMsgOnPart(ev.part, ev.on ? 0x9 : 0x8, ev.note, ev.velocity);
 			if (debugModeEnabled && ev.on) diagPendingChecks.push_back({ ev.part, 3 });
 		}
+#ifdef D110_NATIVE_CORE
+		// Rhythm voices that finished sounding: the firmware ignores their key-off, so it must be told
+		// (see D110CoreNative::rhythmVoiceEnded) or its LA32 slots leak until the rhythm part goes silent.
+		MT32Emu::Bit8u endedKey;
+		while (synth->popEndedRhythmPoly(endedKey)) core.rhythmVoiceEnded(endedKey);
+#endif
 	}
 	if (debugModeEnabled && core.isRunning()) {
 		const uint32_t partStates = enginePartStates();

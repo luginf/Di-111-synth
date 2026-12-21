@@ -98,6 +98,9 @@ void Engine::drainFirmware() {
 		if (ev.part > 8) continue;
 		synth_->playMsgOnPart(ev.part, ev.on ? 0x9 : 0x8, ev.note, ev.velocity);
 	}
+	// Rhythm voices that finished: the firmware ignores their key-off, so tell it (frees its LA32 slots).
+	MT32Emu::Bit8u endedKey;
+	while (synth_->popEndedRhythmPoly(endedKey)) core_.rhythmVoiceEnded(endedKey);
 }
 
 void Engine::render(float *left, float *right, int frames) {

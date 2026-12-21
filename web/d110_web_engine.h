@@ -47,6 +47,7 @@ public:
 	void render(float *left, float *right, int frames);
 
 	D110CoreNative &core() { return core_; }
+	MT32Emu::Synth *synth() { return synth_.get(); }
 
 private:
 	void drainFirmware();

@@ -186,6 +186,9 @@ private:
 	MidiEventQueue *midiQueue;
 	volatile Bit32u lastReceivedMIDIEventTimestamp;
 	volatile Bit32u renderedSampleCount;
+	Bit8u endedRhythmKeys[256];
+	Bit32u endedRhythmHead, endedRhythmCount;
+	void noteRhythmPolyEnded(Bit8u key);
 
 	MemParams &mt32ram, &mt32default;
 
@@ -642,6 +645,12 @@ public:
 	// The synth is considered active when either there are pending MIDI events in the queue, there is at least one active partial,
 	// or the reverb is (somewhat unreliably) detected as being active.
 	MT32EMU_EXPORT bool isActive();
+
+	// D-110 fork: keys of rhythm-part polys that have finished sounding, oldest first. The firmware
+	// ignores key-off for rhythm voices (they end by themselves on the real LA32), so the host needs
+	// to be told when one ends to let the emulated firmware free its voice slot. Returns false when
+	// the list is empty. `key` is the key munt played, which for the special rhythm timbres is 0/1.
+	MT32EMU_EXPORT bool popEndedRhythmPoly(Bit8u &key);
     
     // Returns if in Super mode
     MT32EMU_EXPORT bool isSuper() const;

@@ -38,6 +38,8 @@ if(NOT EMSCRIPTEN)
   target_link_libraries(d110_web_render PRIVATE d110_web_engine)
   add_executable(d110_web_stuck_probe stuck_probe.cpp)
   target_link_libraries(d110_web_stuck_probe PRIVATE d110_web_engine)
+  add_executable(d110_web_poly4_probe poly4_probe.cpp)
+  target_link_libraries(d110_web_poly4_probe PRIVATE d110_web_engine)
 else()
   # The browser module: a library with no main(), driven through the exported C API.
   add_executable(d110_engine d110_web_api.cpp)

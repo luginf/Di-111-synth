@@ -680,6 +680,7 @@ void Part::partialDeactivated(Poly *poly) {
 	activePartialCount--;
 	if (!poly->isActive()) {
 		activePolys.remove(poly);
+		if (partNum == 8) synth->noteRhythmPolyEnded(Bit8u(poly->getKey()));
 		synth->partialManager->polyFreed(poly);
 		synth->reportHandler->onPolyStateChanged(Bit8u(partNum));
 	}

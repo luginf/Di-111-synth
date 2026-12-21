@@ -154,6 +154,7 @@ bool D110CoreNative::startFromMemory(std::vector<uint8_t> firmware, std::vector<
 		midiInQueue_.clear();
 	}
 	noteQueue_.clear();
+	endingRhythm_.clear();
 	for (int i = 0; i < kNumVoiceContexts; ++i) {
 		ctxNote_[i] = ctxVelocity_[i] = ctxPart_[i] = 0;
 		ctxSounding_[i] = ctxNoteFresh_[i] = false;
@@ -277,6 +278,7 @@ void D110CoreNative::serviceStuckPolicy() {
 			bus_.la32Pending = false;
 			if (extIntHigh_) { cpu_.setExtIntLine(false); extIntHigh_ = false; }
 		}
+		serviceEndingRhythmVoices();
 		if (!bus_.la32Pending && !rampLanded_.empty()) {
 			const auto ev = rampLanded_.front();
 			rampLanded_.pop_front();
@@ -476,6 +478,7 @@ void D110CoreNative::noteWatch(uint16_t ramsOffset, u8 value) {
 			if (note > 0 && note <= 127) {
 				noteQueue_.push_back({part, note, ctxVelocity_[ctx], true});
 				ctxSounding_[ctx] = true;
+				ctxSeq_[ctx] = ++ctxSeqCounter_;
 				++noteOnCount_;
 			}
 		}
@@ -485,6 +488,49 @@ void D110CoreNative::noteWatch(uint16_t ramsOffset, u8 value) {
 	if (ramsOffset >= kReleaseTable && ramsOffset < kReleaseTable + kNumVoiceContexts) {
 		const int ctx = ramsOffset - kReleaseTable;
 		if (value & kReleasedBit) releaseContext(ctx);
+	}
+}
+
+// Rhythm voices never get a note-off the firmware acts on (ROM 0x245D -> 0x2496 skips voices whose
+// f480[voice] is 1, the percussion flag), so on the real unit they end when the LA32 reports the end of
+// their envelope. This emulation only raises that interrupt for ramps the firmware writes with a real
+// increment, and for a rhythm voice it writes none after dispatch: the slot stayed at 0x20 with its
+// stage counter at 1 for ever, every hit leaked 1-2 of the 32 slots and the rhythm part went silent
+// (Poly 4 has no stealing to hide it). The host now reports each rhythm poly munt has finished
+// (Synth::popEndedRhythmPoly) and this raises the landing the firmware is waiting for, on the slots that
+// voice owns, until its own release code has freed them. Docs: la32_interface.md, "Rhythm voices".
+void D110CoreNative::rhythmVoiceEnded(int key) {
+	int best = -1;
+	for (int ctx = 0; ctx < kNumVoiceContexts; ++ctx) {
+		if (!ctxSounding_[ctx] || ctxPart_[ctx] != 8) continue;
+		// The note table holds 0/1 instead of the key for the hi-hat tones r01-r03 (see noteWatch), and munt
+		// reports 0/1 for its own special rhythm timbres: both match any rhythm voice (oldest first).
+		const bool sameKey = ctxNote_[ctx] == key || ctxNote_[ctx] < 24 || key < 24;
+		if (!sameKey) continue;
+		if (best < 0 || ctxSeq_[ctx] < ctxSeq_[best]) best = ctx; // oldest first
+	}
+	if (best < 0) return;
+	ctxSounding_[best] = false; // ended by itself: the engine already dropped it, no note-off to send
+	endingRhythm_.push_back({best, 0, 0.0});
+}
+
+void D110CoreNative::serviceEndingRhythmVoices() {
+	if (endingRhythm_.empty() || !rampLanded_.empty() || bus_.la32Pending || extIntHigh_) return;
+	for (size_t i = 0; i < endingRhythm_.size();) {
+		EndingVoice &v = endingRhythm_[i];
+		int slot = -1;
+		for (int n = 0; n < kNumHardwareVoices; ++n) {
+			const uint8_t st = bus_.rams[kSlotStateTable + 2 * n];
+			if ((st == kSlotBusyValue || st == kSlotBusyValueAlt) && bus_.rams[kSlotContextTable + 2 * n] == v.ctx) { slot = n; break; }
+		}
+		// Done (every slot of this context is back to idle), or the context was reused / the firmware
+		// stopped reacting: give up rather than keep poking a voice that is no longer this one.
+		if (slot < 0 || v.attempts >= kMaxEndingLandings) { endingRhythm_.erase(endingRhythm_.begin() + long(i)); continue; }
+		if (elapsedSeconds_ < v.nextAt) { ++i; continue; }
+		rampLanded_.emplace_back(v.attempts & 1, slot); // rampStatusByte() ignores the bank
+		++v.attempts;
+		v.nextAt = elapsedSeconds_ + kEndingLandingGapSeconds;
+		return; // one landing at a time through the single interrupt line
 	}
 }
 

@@ -203,6 +203,9 @@ public:
 	// --- note tracking (D110Core::NoteEvent / noteWatch(), ported) ---------------------
 	struct NoteEvent { u8 part; u8 note; u8 velocity; bool on; };
 	bool popNoteEvent(NoteEvent &out);
+	// A rhythm-part voice finished sounding in the sound engine (munt's Synth::popEndedRhythmPoly):
+	// lets the firmware free its LA32 slots. See the implementation's comment.
+	void rhythmVoiceEnded(int key);
 
 	uint64_t firmwareNoteOns() const { return noteOnCount_; }
 	uint64_t firmwareNoteOffs() const { return noteOffCount_; }
@@ -278,6 +281,7 @@ public:
 	bool verboseNoteWatchForTest = false;
 	bool serialRxReadyForTest() const { return cpu_.serialRxReady(); }
 	uint16_t pcForTest() const { return cpu_.pc(); }
+	Mcs96Cpu &cpuForTest() { return cpu_; } // diagnostics only (issue #13 trace)
 	bool extIntHighForTest() const { return extIntHigh_; }
 	bool la32PendingForTest() const { return bus_.la32Pending; }
 	uint64_t stuckLoopHitsForTest() const { return stuckLoopHits_; }
@@ -367,6 +371,13 @@ private:
 	u8 ctxVelocity_[kNumVoiceContexts] = {};
 	u8 ctxPart_[kNumVoiceContexts] = {};
 	bool ctxSounding_[kNumVoiceContexts] = {};
+	uint32_t ctxSeq_[kNumVoiceContexts] = {}; // note-start order, to find the oldest rhythm voice
+	uint32_t ctxSeqCounter_ = 0;
+	struct EndingVoice { int ctx; int attempts; double nextAt; };
+	std::vector<EndingVoice> endingRhythm_;
+	static constexpr int kMaxEndingLandings = 10;
+	static constexpr double kEndingLandingGapSeconds = 0.004;
+	void serviceEndingRhythmVoices();
 	bool ctxNoteFresh_[kNumVoiceContexts] = {};
 	std::deque<NoteEvent> noteQueue_;
 	static constexpr int kNoteKeyReg = 0x45; // firmware register holding the incoming note-on key

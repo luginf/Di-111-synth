@@ -677,3 +677,27 @@ into the ramp work already underway in `plugin/la32_render.cpp`, but is more cod
 risk. Measured with `plugin/polyphony_test.cpp` and `plugin/slot_life_probe.cpp`; the check
 for either fix is the same: ten held notes on a two-partial tone should reach 20 sounding
 partials, and idle slots should fall from 31 to 0.
+
+## 2026-12-21 - Rhythm voices leaked their LA32 slots (Poly 4 went silent)
+
+Symptom: with the Rhythm part in Poly 4 (and the leak was there in every mode, Poly 3 only hid it by stealing
+the oldest voice), rapid rhythm hits ended in permanent silence: all 32 slots read `edc0 = 0x20` and never came
+back. Reproduced without JUCE (`web/poly4_probe.cpp`): every rhythm hit, any key, left 1-2 slots at `0x20` with
+the stage counter `eec0` stuck at 1; melodic parts freed all 32.
+
+Cause: the note-off routine (ROM `0x245D` -> `0x2496`) skips voices whose `f480[voice]` is 1 (set at `0x27AA` for
+rhythm), unless the key is 0, so a rhythm voice ignores key-off, like munt's non-sustaining tones. On the real unit
+the LA32 raises the end-of-envelope interrupt by itself. Here a landing is only raised for ramps the firmware
+writes with a real increment, and after dispatch a rhythm voice gets only "set, no interrupt" (`0xFF`) writes.
+
+Fix: munt reports each finished rhythm-part poly (`Synth::popEndedRhythmPoly`, filled in `Part::partialDeactivated`
+for part 8); the host passes it to `D110CoreNative::rhythmVoiceEnded(key)`, which picks the oldest sounding
+rhythm context (the hi-hat tones r01-r03 store 0/1 instead of the key, so those match any key) and queues
+synthetic landings on the slots owning that context, 4 ms apart, until the firmware's own release code
+has freed them (about 2 landings). Poking `edc0 = 0x80` alone does not work: the firmware's voice lists
+(`f400`/`f440`/`f460`) stay stale and the part stays silent.
+
+Check: `d110_web_poly4_probe <romdir> 3 120 <gapMs>` (rhythm in Poly 4, 120 hits): before, peak 0.0000 from about
+hit 60 and 32 slots busy; after, the sound persists at 60 ms gaps and all 32 slots are idle 6 s after the last
+hit. A fixed MIDI script with isolated rhythm hits renders bit-identically before and after. The state before the
+fix is tagged `before-poly4-rhythm-fix-2026-12-21` (same code as release v0.9.5-fixes26).

@@ -385,6 +385,8 @@ Synth::Synth(ReportHandler *useReportHandler) :
 	lastReceivedMIDIEventTimestamp = 0;
 	memset(parts, 0, sizeof(parts));
 	renderedSampleCount = 0;
+	endedRhythmHead = 0;
+	endedRhythmCount = 0;
 	extensions.display = NULL;
 	extensions.oldMT32DisplayFeatures = false;
 }
@@ -2935,6 +2937,19 @@ bool Synth::hasActivePartials() const {
 		}
 	}
 	return false;
+}
+
+void Synth::noteRhythmPolyEnded(Bit8u key) {
+	if (endedRhythmCount == 256) return; // nobody is listening: drop the newest
+	endedRhythmKeys[(endedRhythmHead + endedRhythmCount++) & 255] = key;
+}
+
+bool Synth::popEndedRhythmPoly(Bit8u &key) {
+	if (endedRhythmCount == 0) return false;
+	key = endedRhythmKeys[endedRhythmHead];
+	endedRhythmHead = (endedRhythmHead + 1) & 255;
+	--endedRhythmCount;
+	return true;
 }
 
 bool Synth::isActive() {
