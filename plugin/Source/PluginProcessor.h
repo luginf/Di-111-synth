@@ -79,6 +79,9 @@ public:
 	void prepareToPlay(double sampleRate, int samplesPerBlock) override;
 	void releaseResources() override;
 	void processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuffer &midiMessages) override;
+	// processBlock() = this + the firmware's MIDI OUT (native core: SysEx only) as the
+	// block's MIDI output; the input events never go back to the host.
+	void processBlockInner(juce::AudioBuffer<float> &buffer, juce::MidiBuffer &midiMessages);
 
 	// One stereo MIX bus (always on, same as before this existed) plus six mono INDIVIDUAL
 	// buses matching the real rear panel's MULTI OUT jacks - off by default, since most
@@ -93,7 +96,11 @@ public:
 
 	const juce::String getName() const override { return "Di-111"; }
 	bool acceptsMidi() const override { return true; }
+#ifdef D110_NATIVE_CORE
+	bool producesMidi() const override { return true; }   // firmware SysEx (RQ1 answers) to the host
+#else
 	bool producesMidi() const override { return false; }
+#endif
 	bool isMidiEffect() const override { return false; }
 	double getTailLengthSeconds() const override { return 3.0; }
 
@@ -953,6 +960,9 @@ private:
 	// per-block MIDI merging/remapping and queue draining never allocate - see the
 	// comments at each use site in processBlock().
 	juce::MidiBuffer midiRemapScratch, portMidiScratch, sequencerOutScratch;
+	// Firmware MIDI OUT -> host (processBlock): the SysEx being assembled, kept across blocks.
+	juce::uint8 fwSysex[4096];
+	int fwSysexLen = -1;   // -1 = outside a SysEx
 	// Per channel: has a pitch bend other than the host-reset value 0 been seen yet (see processBlock()).
 	std::array<bool, 17> pitchBendSeen{};
 	std::vector<d110seq::D110SequencerEngine::MetronomeClick> sequencerClicks;

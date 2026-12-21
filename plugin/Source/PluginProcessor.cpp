@@ -1127,6 +1127,33 @@ void D110AudioProcessor::releaseResources() {
 }
 
 void D110AudioProcessor::processBlock(juce::AudioBuffer<float> &buffer, juce::MidiBuffer &midiMessages) {
+	processBlockInner(buffer, midiMessages);
+#ifdef D110_NATIVE_CORE
+	// The firmware's MIDI OUT socket goes to the host's MIDI output (a host can now Get
+	// tones / timbres with RQ1, as from a real D-110). Only whole SysEx messages; the input
+	// events of this block are dropped, never echoed back.
+	midiMessages.clear();
+	juce::uint8 tx[512];
+	int n;
+	while ((n = core.popMidiOut(tx, int(sizeof(tx)))) > 0) {
+		for (int i = 0; i < n; ++i) {
+			const juce::uint8 b = tx[i];
+			if (b >= 0xF8) continue;                          // realtime: not passed on
+			if (b == 0xF0) { fwSysexLen = 0; fwSysex[fwSysexLen++] = b; continue; }
+			if (fwSysexLen < 0) continue;                     // channel messages: not passed on
+			if (b & 0x80 && b != 0xF7) { fwSysexLen = -1; continue; }   // broken SysEx
+			if (fwSysexLen >= int(sizeof(fwSysex))) { fwSysexLen = -1; continue; }   // too long
+			fwSysex[fwSysexLen++] = b;
+			if (b == 0xF7) {
+				midiMessages.addEvent(fwSysex, fwSysexLen, 0);
+				fwSysexLen = -1;
+			}
+		}
+	}
+#endif
+}
+
+void D110AudioProcessor::processBlockInner(juce::AudioBuffer<float> &buffer, juce::MidiBuffer &midiMessages) {
 	juce::ScopedNoDenormals noDenormals;
 	const int numSamples = buffer.getNumSamples();
 	buffer.clear();

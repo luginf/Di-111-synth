@@ -195,6 +195,11 @@ public:
 	// choke marker, noteWatch() reads the real key straight from its register R45. (The MAME
 	// backend, D110Core, still uses its own hint queue.)
 
+	// --- firmware MIDI OUT to the host -------------------------------------------------
+	// Bytes the firmware transmitted on its serial port (its MIDI OUT socket: e.g. the DT1
+	// answer to an RQ1) since the last call, in order. Same thread as runForSeconds().
+	int popMidiOut(u8 *out, int max);
+
 	// --- note tracking (D110Core::NoteEvent / noteWatch(), ported) ---------------------
 	struct NoteEvent { u8 part; u8 note; u8 velocity; bool on; };
 	bool popNoteEvent(NoteEvent &out);
@@ -306,6 +311,8 @@ public:
 private:
 	D110Bus bus_;
 	Mcs96Cpu cpu_;
+	u8 midiOut_[8192];        // serial TX bytes waiting for popMidiOut() (MIDI speed: ~3 KB/s)
+	int midiOutLen_ = 0;
 	RamMirror mirror_;
 	std::vector<uint8_t> cgromStorage_;   // keeps the CGROM bytes alive for D110Bus's raw pointer
 	bool running_ = false;
