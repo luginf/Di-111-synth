@@ -5,6 +5,7 @@
  "version": 1000,
  "so": "di111.so",
  "params": "params.json",
+ "layout": "layout.conf",
  "targets": ["armv7", "aarch64"],
  "defines": {"MODULE_SUBDIR": "\"d111-roms\"", "MODULE_DIR": "\"/sdcard/vst/d111-roms\""},
  "build": {
