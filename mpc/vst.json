@@ -1,0 +1,38 @@
+{
+ "name": "Di-111",
+ "vendor": "luginf",
+ "uid": "Di11",
+ "version": 1000,
+ "so": "di111.so",
+ "params": "params.json",
+ "targets": ["armv7", "aarch64"],
+ "defines": {"MODULE_SUBDIR": "\"d111-roms\"", "MODULE_DIR": "\"/sdcard/vst/d111-roms\""},
+ "build": {
+  "root": "..",
+  "sources": [
+   "mpc/engine.cpp",
+   "web/d110_web_engine.cpp",
+   "plugin/Source/native/D110CoreNative.cpp",
+   "plugin/Source/native/mcs96_cpu.cpp",
+   "plugin/Source/native/d110_bus.cpp",
+   "plugin/Source/native/msm6222b.cpp",
+   "plugin/Source/native/ram_mirror.cpp",
+   "munt/mt32emu/src/Analog.cpp", "munt/mt32emu/src/BossEmu.cpp", "munt/mt32emu/src/BReverbModel.cpp",
+   "munt/mt32emu/src/Display.cpp", "munt/mt32emu/src/File.cpp", "munt/mt32emu/src/FileStream.cpp",
+   "munt/mt32emu/src/LA32FloatWaveGenerator.cpp", "munt/mt32emu/src/LA32Ramp.cpp",
+   "munt/mt32emu/src/LA32WaveGenerator.cpp", "munt/mt32emu/src/MidiStreamParser.cpp",
+   "munt/mt32emu/src/Part.cpp", "munt/mt32emu/src/Partial.cpp", "munt/mt32emu/src/PartialManager.cpp",
+   "munt/mt32emu/src/Poly.cpp", "munt/mt32emu/src/ROMInfo.cpp", "munt/mt32emu/src/Synth.cpp",
+   "munt/mt32emu/src/Tables.cpp", "munt/mt32emu/src/TVA.cpp", "munt/mt32emu/src/TVF.cpp", "munt/mt32emu/src/TVP.cpp",
+   "munt/mt32emu/src/sha1/sha1.cpp", "munt/mt32emu/src/SampleRateConverter.cpp",
+   "munt/mt32emu/src/srchelper/srctools/src/FIRResampler.cpp",
+   "munt/mt32emu/src/srchelper/srctools/src/SincResampler.cpp",
+   "munt/mt32emu/src/srchelper/srctools/src/IIR2xResampler.cpp",
+   "munt/mt32emu/src/srchelper/srctools/src/LinearResampler.cpp",
+   "munt/mt32emu/src/srchelper/srctools/src/ResamplerModel.cpp",
+   "munt/mt32emu/src/srchelper/InternalResampler.cpp"
+  ],
+  "cflags": ["-std=gnu++17", "-DMT32EMU_WITH_INTERNAL_RESAMPLER", "-Impc/munt-include", "-Impc/munt-include/mt32emu", "-Iplugin", "-Iweb", "-Imunt/mt32emu/src"],
+  "libs": ["-lm", "-lpthread"]
+ }
+}
