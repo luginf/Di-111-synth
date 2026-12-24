@@ -212,6 +212,10 @@ void step(Inst *in, float *l, float *r, int frames) {
 	in->eng.render(l, r, frames);
 	char lcd[2][17];
 	if (in->eng.core().getLcdText(lcd) && in->text.try_lock()) {
+		// The play screen swaps a part's digit for a block while it sounds. Keep the digit: every change of text makes
+		// MPC redraw the whole page (and closes its popups), which playing would do ten times a second.
+		for (int i = 0; i < 9; ++i)
+			if (lcd[0][i] == '#') lcd[0][i] = "12345678R"[i];
 		std::memcpy(in->lcd, lcd, sizeof lcd);
 		in->text.unlock();
 	}
@@ -323,6 +327,13 @@ void eng_set_param(void *p, const char *key, const char *val) {
 			in->inst.store(n);
 			in->instSeq.fetch_add(1, std::memory_order_release);
 		}
+	} else if (!std::strcmp(key, "state")) { // a saved project: what get_param("state") wrote
+		int g, c, n;
+		if (std::sscanf(val, "gain=%d chan=%d inst=%d", &g, &c, &n) != 3) return;
+		if (g >= 0 && g <= 100) in->gain.store(g);
+		if (c >= 1 && c <= 16) in->chan.store(c);
+		if (n >= 1 && n <= 128) in->inst.store(n);
+		in->instSeq.fetch_add(1, std::memory_order_release);
 	} else if (key[0] == 'b' && std::atof(val) > 0.5 && in->ready.load()) {
 		for (const auto &b : kButtons) {
 			if (std::strcmp(key, b.key)) continue;
@@ -338,6 +349,8 @@ int eng_get_param(void *p, const char *key, char *buf, int n) {
 	auto *in = static_cast<Inst *>(p);
 	if (!std::strcmp(key, "gain")) return std::snprintf(buf, size_t(n), "%d", in->gain.load());
 	if (!std::strcmp(key, "chan")) return std::snprintf(buf, size_t(n), "%d", in->chan.load());
+	if (!std::strcmp(key, "state"))
+		return std::snprintf(buf, size_t(n), "gain=%d chan=%d inst=%d", in->gain.load(), in->chan.load(), in->inst.load());
 	if (!std::strcmp(key, "inst")) return std::snprintf(buf, size_t(n), "%d", in->inst.load());
 	if (!std::strcmp(key, "lcd1") || !std::strcmp(key, "lcd2")) {
 		std::lock_guard<std::mutex> lock(in->text);

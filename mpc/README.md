@@ -17,8 +17,11 @@ Not tried on an MPC.
 - ROMs are never shipped: the user puts them in `d111-roms/` next to the plugin, see `roms-README.txt`.
 - `package.sh <version>` makes the release zips from the two cross builds.
 
+A project saves the volume, MIDI channel and instrument (the plugin's "state" chunk).
+
 Limits: no saved battery RAM (edits made with the panel are lost when the plugin is unloaded), and the instrument
-selector does not follow changes made with the panel buttons (the LCD does).
+selector does not follow changes made with the panel buttons (the LCD does); the play screen's
+activity blocks are not shown.
 
 ## Offline test
 
