@@ -2,12 +2,13 @@
  "name": "Di-111",
  "vendor": "luginf",
  "uid": "Di11",
- "version": 1000,
+ "version": 1100,
  "so": "di111.so",
  "params": "params.json",
  "layout": "layout.conf",
+ "programs": {"param": "inst"},
  "targets": ["armv7", "aarch64"],
- "defines": {"MODULE_SUBDIR": "\"d111-roms\"", "MODULE_DIR": "\"/sdcard/vst/d111-roms\""},
+ "defines": {"MODULE_SUBDIR": "\"d111-roms\"", "MODULE_DIR": "\"/sdcard/vst/d111-roms\"", "PARAM_TEXT_MAX": 48},
  "build": {
   "root": "..",
   "sources": [

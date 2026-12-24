@@ -561,6 +561,18 @@ void D110CoreNative::resetVoiceSlotTable() {
 		bus_.rams[size_t(kSlotStateTable) + size_t(slot) * 2] = kSlotIdleValue;
 }
 
+bool D110CoreNative::getLcdText(char out[kLines][kCols + 1]) const {
+	if (!running_) return false;
+	for (int line = 0; line < kLines; ++line) {
+		for (int col = 0; col < kCols; ++col) {
+			const uint8_t c = bus_.lcd.charAt(line, col);
+			out[line][col] = (c >= 0x20 && c < 0x7f) ? char(c) : '#';
+		}
+		out[line][kCols] = 0;
+	}
+	return true;
+}
+
 void D110CoreNative::setButton(int index, bool down) {
 	if (index < 0 || index >= kNumButtons) return;
 	const uint32_t bit = 1u << index;

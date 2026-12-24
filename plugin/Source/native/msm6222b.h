@@ -38,6 +38,9 @@ public:
 	// 0..39, second 40..79.
 	const u8 *render();
 
+	// The character codes on screen (two-line mode: line 0 or 1, column 0..39), for hosts that show text.
+	u8 charAt(int line, int col) const { return display_on ? ddram[(line * 40 + col + shift) % 80] : u8(' '); }
+
 private:
 	void cursor_step(bool direction);
 	void shift_step(bool direction);

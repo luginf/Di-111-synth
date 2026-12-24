@@ -1,5 +1,26 @@
 [
  { "key": "gain", "name": "Volume", "min": 0, "max": 100, "default": 100 },
  { "key": "chan", "name": "MIDI channel", "options": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"], "default": "2" },
- { "key": "status", "name": "Status", "display": "string", "min": 0, "max": 1, "default": 0 }
+ { "key": "status", "name": "Status", "display": "string", "min": 0, "max": 1, "default": 0 },
+ { "key": "inst", "name": "Instrument", "min": 1, "max": 128, "default": 1, "display": "int", "dynamic_display": true, "qlink_ticks": 2 },
+ { "key": "inst_prev", "name": "Instrument -", "min": 0, "max": 1, "default": 0, "momentary": true, "step_of": "inst", "step_delta": -1, "automatable": false },
+ { "key": "inst_next", "name": "Instrument +", "min": 0, "max": 1, "default": 0, "momentary": true, "step_of": "inst", "step_delta": 1, "automatable": false },
+ { "key": "lcd1", "name": "LCD line 1", "display": "string", "min": 0, "max": 1, "default": 0, "automatable": false, "live": true },
+ { "key": "lcd2", "name": "LCD line 2", "display": "string", "min": 0, "max": 1, "default": 0, "automatable": false, "live": true },
+ { "key": "b_exit", "name": "EXIT", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_patch", "name": "PATCH", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_timbre", "name": "TIMBRE", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_part_up", "name": "PART +", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_group_up", "name": "GROUP +", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_bank_up", "name": "BANK +", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_num_up", "name": "NUMBER +", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_write", "name": "WRITE", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_edit", "name": "EDIT", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_part", "name": "PART", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_system", "name": "SYSTEM", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_part_down", "name": "PART -", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_group_down", "name": "GROUP -", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_bank_down", "name": "BANK -", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_num_down", "name": "NUMBER -", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "b_enter", "name": "ENTER", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false }
 ]

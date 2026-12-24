@@ -2,18 +2,23 @@
 
 A port of the Di-111 engine (`web/d110_web_engine.*`: the D-110 firmware core plus munt, no JUCE) to MPC OS
 as a VST2 plugin, built with the [open-mpc](https://github.com/open-mpc/mpc-vst-plugins) toolkit.
-See issue #16. Status: builds and passes the toolkit's x86 host test under ASan/UBSan; plays a note offline.
-Not built for the device (armv7 / aarch64 need Docker), not tried on an MPC, no skin yet.
+See issue #16. Status (0.2.0): passes the toolkit's x86 host test; boots and plays under qemu on armv7 and aarch64.
+Not tried on an MPC.
 
 - `engine.cpp`: `mpc_engine()` on top of `d110web::Engine`, run on a thread of its own into a ring kept 768 frames
   (17 ms) ahead; `render()` only copies and counts dropouts (status reads "Ready, N dropouts"; stderr gets one line per
   5 s when they rise, `D111_RINGLOG=1` always); MIDI goes through a single-producer FIFO; the thread pins itself to
-  the fast cores of a big.LITTLE CPU and boots the firmware itself. `D111_NOTHREAD=1` runs inline (deterministic tests). Parameters: `gain`, `chan` (MIDI channel all
-  incoming notes are moved to, default 2 = Part 1), `status` (text).
-- `vst.json`, `params.json`: the toolkit's port description.
+  the fast cores of a big.LITTLE CPU and boots the firmware itself. `D111_NOTHREAD=1` runs inline (deterministic tests).
+- The page: the LCD (two text readouts), the instrument selector (`inst`, 1-128, also MPC's PRESET menu, named from
+  the ROM; it sends a Program Change on `chan`), MIDI channel, volume, status and the 16 panel buttons (momentary,
+  one at a time: no two-button combinations).
+- `vst.json`, `params.json`, `layout.conf`: the toolkit's port description.
 - `munt-include/`: the configured munt headers (`config.h` + copies), as CMake generates them.
-- ROMs are never shipped: put `ctrl_d110_v1.10.bin`, `pcm_d110.bin`, `d-110.v1.10.ic19.bin`,
-  `r15179873-lh5310-97.ic12.bin` and `msm6222b-01.bin` in `d111-roms/` next to the plugin.
+- ROMs are never shipped: the user puts them in `d111-roms/` next to the plugin, see `roms-README.txt`.
+- `package.sh <version>` makes the release zips from the two cross builds.
+
+Limits: no saved battery RAM (edits made with the panel are lost when the plugin is unloaded), and the instrument
+selector does not follow changes made with the panel buttons (the LCD does).
 
 ## Offline test
 
@@ -22,7 +27,7 @@ Not built for the device (armv7 / aarch64 need Docker), not tried on an MPC, no 
 
 The toolkit's note test plays too early (the firmware needs a few seconds to boot, and it sends on channel 1), so
 it prints `warn note 60 -> rms 0.0000` even with the ROMs. `tests/smoke.cpp` is the audio check: it boots for 5 s,
-plays note 60 and prints the rms (about 1000 here, peak 10055). Link it with the objects the host test leaves in
+plays note 60 and prints the rms (about 1560 here). Link it with the objects the host test leaves in
 `mpc/build/` (see the commands in the commit that added it) and run it with `D111_ROMS` set. Without the ROMs the
 engine stays silent and its status reads "Missing ROM: ...".
 
@@ -40,11 +45,10 @@ MPC OS 3.x; the toolkit's Docker builds aim at 2.31/2.32 so that MPC OS 2.x load
 
     D111_ROMS=<roms> qemu-aarch64-static -L <toolchain>/aarch64-buildroot-linux-gnu/sysroot mpc/build/aarch64/smoke
 
-x86, aarch64 and armv7 all print `rms 1021.9 peak 10055` for the same note. qemu speed says nothing about the device.
+x86, aarch64 and armv7 play the same note at about the same level (rms about 1560). qemu speed says nothing about the device.
 
 ## To do
 
-- Device builds (Docker for armv7 glibc 2.31 and aarch64), then measure CPU on Gen1 and Gen2.
 - Measure CPU, dropouts and latency on a real Gen1 and Gen2 (the x86 numbers: 0 dropouts at -O2, first sound 20.5 ms
   after the note-on = 17 ms ring + one block). Raise the ring target if the device drops out.
-- Battery RAM as the plugin state chunk; patch/part selection through the firmware; LCD and panel skin.
+- Battery RAM as the plugin state chunk; glibc 2.31/2.32 builds so that MPC OS 2.x loads it.

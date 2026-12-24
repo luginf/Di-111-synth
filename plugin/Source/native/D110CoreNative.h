@@ -158,6 +158,8 @@ public:
 	bool isResetting() const { return false; }
 
 	bool getLcd(u8 *out) const;
+	// The same screen as text, 2 x 16 characters + NUL each. Codes outside printable ASCII become '#'.
+	bool getLcdText(char out[kLines][kCols + 1]) const;
 
 	// Direct access to the persisted battery RAM - mirrors D110Core::getRam()'s shape (a
 	// plain 32KB snapshot), used by native_nvram_probe.cpp to verify the save/load round
