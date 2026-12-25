@@ -11,3 +11,5 @@ Chip dumps are recognised by their content, so their names do not matter:
 The assembled images ctrl_d110_v1.10.bin (instead of IC19 + IC12) and pcm_d110.bin (instead of IC7 + IC8)
 work too. The files must be unzipped, directly in this folder. Without them the plugin stays silent and its
 Status readout says what is missing.
+
+The plugin also writes favorites.txt here: your list of favorite instruments.

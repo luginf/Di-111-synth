@@ -2,22 +2,33 @@
 
 A port of the Di-111 engine (`web/d110_web_engine.*`: the D-110 firmware core plus munt, no JUCE) to MPC OS
 as a VST2 plugin, built with the [open-mpc](https://github.com/open-mpc/mpc-vst-plugins) toolkit.
-See issue #16. Status (0.2.0): passes the toolkit's x86 host test; boots and plays under qemu on armv7 and aarch64.
-Not tried on an MPC.
+See issue #16. Status: 0.2.0 tried by the reporter on an MPC Live 3 (Gen2, MPC OS 3.11.0): sound, instrument
+and channel selection, touch and remote screen work, no crackling heard. Gen1 (armv7) has only run under qemu.
+The favorites and SysEx loading are newer than that test.
 
 - `engine.cpp`: `mpc_engine()` on top of `d110web::Engine`, run on a thread of its own into a ring kept 768 frames
   (17 ms) ahead; `render()` only copies and counts dropouts (status reads "Ready, N dropouts"; stderr gets one line per
   5 s when they rise, `D111_RINGLOG=1` always); MIDI goes through a single-producer FIFO; the thread pins itself to
   the fast cores of a big.LITTLE CPU and boots the firmware itself. `D111_NOTHREAD=1` runs inline (deterministic tests).
-- The page: the LCD (two text readouts), the instrument selector (`inst`, 1-128, also MPC's PRESET menu, named from
+- The page: the LCD (two text readouts), the instrument selector (`inst`, 1-128, named from
   the ROM; it sends a Program Change on `chan`), MIDI channel, volume, status and the 16 panel buttons (momentary,
   one at a time: no two-button combinations).
+- Favorites: `+ FAVORITE` / `- FAVORITE` add or remove the current instrument (marked `*`); MPC's PRESET menu lists
+  them (32 slots). One list for all projects and instances, in `d111-roms/favorites.txt`.
+- SysEx banks: the `.syx`/`.mid` files of `d111-sysex/` (no subfolder, read at load; see `sysex-README.txt`).
+  `BANK` picks the ROM or a file; with a file, the instrument selector lists its tones, written to the Tone Temporary
+  area of the Part on the channel. `LOAD FILE` sends the whole file as a dump (status: "Loading, N left"). A dump with
+  system settings can move the Parts to other channels; the channel labels and tone target assume the factory map.
+- As on the desktop and web versions, the engine emulates the real LA32's partial mixing, which inverts the phase of
+  half the partial slots: after some tones, a sound can come out differently (quieter or brighter) for a while.
+- MIDI channel: everything received is moved to the selected channel. With the D-110's factory settings Part 1 to 8
+  answer on channels 2 to 9 and the rhythm part on 10; nothing listens on 1 and 11 to 16, hence "(none)".
 - `vst.json`, `params.json`, `layout.conf`: the toolkit's port description.
 - `munt-include/`: the configured munt headers (`config.h` + copies), as CMake generates them.
 - ROMs are never shipped: the user puts them in `d111-roms/` next to the plugin, see `roms-README.txt`.
 - `package.sh <version>` makes the release zips from the two cross builds.
 
-A project saves the volume, MIDI channel and instrument (the plugin's "state" chunk).
+A project saves the volume, MIDI channel, bank and instrument (the plugin's "state" chunk).
 
 Limits: no saved battery RAM (edits made with the panel are lost when the plugin is unloaded), and the instrument
 selector does not follow changes made with the panel buttons (the LCD does); the play screen's

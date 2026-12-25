@@ -6,7 +6,7 @@
  "so": "di111.so",
  "params": "params.json",
  "layout": "layout.conf",
- "programs": {"param": "inst"},
+ "programs": {"param": "fav"},
  "targets": ["armv7", "aarch64"],
  "defines": {"MODULE_SUBDIR": "\"d111-roms\"", "MODULE_DIR": "\"/sdcard/vst/d111-roms\"", "PARAM_TEXT_MAX": 48},
  "build": {

@@ -22,3 +22,10 @@ b_group_down
 b_bank_down
 b_num_down
 b_enter
+fav
+b_fav_add
+b_fav_del
+bank
+bank_prev
+bank_next
+b_syx_load

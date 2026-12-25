@@ -1,6 +1,6 @@
 [
  { "key": "gain", "name": "Volume", "min": 0, "max": 100, "default": 100 },
- { "key": "chan", "name": "MIDI channel", "options": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"], "default": "2" },
+ { "key": "chan", "name": "MIDI channel", "options": ["1 (none)", "2 Part 1", "3 Part 2", "4 Part 3", "5 Part 4", "6 Part 5", "7 Part 6", "8 Part 7", "9 Part 8", "10 Rhythm", "11 (none)", "12 (none)", "13 (none)", "14 (none)", "15 (none)", "16 (none)"], "default": "2 Part 1" },
  { "key": "status", "name": "Status", "display": "string", "min": 0, "max": 1, "default": 0 },
  { "key": "inst", "name": "Instrument", "min": 1, "max": 128, "default": 1, "display": "int", "dynamic_display": true, "qlink_ticks": 2 },
  { "key": "inst_prev", "name": "Instrument -", "min": 0, "max": 1, "default": 0, "momentary": true, "step_of": "inst", "step_delta": -1, "automatable": false },
@@ -22,5 +22,12 @@
  { "key": "b_group_down", "name": "GROUP -", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
  { "key": "b_bank_down", "name": "BANK -", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
  { "key": "b_num_down", "name": "NUMBER -", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
- { "key": "b_enter", "name": "ENTER", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false }
+ { "key": "b_enter", "name": "ENTER", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "fav", "name": "Favorite", "min": 0, "max": 32, "default": 0, "display": "int", "automatable": false },
+ { "key": "b_fav_add", "name": "+ FAVORITE", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false, "refresh_display": true },
+ { "key": "b_fav_del", "name": "- FAVORITE", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false, "refresh_display": true },
+ { "key": "bank", "name": "Bank", "min": 0, "max": 255, "default": 0, "display": "int", "dynamic_display": true },
+ { "key": "bank_prev", "name": "Bank -", "min": 0, "max": 1, "default": 0, "momentary": true, "step_of": "bank", "step_delta": -1, "automatable": false },
+ { "key": "bank_next", "name": "Bank +", "min": 0, "max": 1, "default": 0, "momentary": true, "step_of": "bank", "step_delta": 1, "automatable": false },
+ { "key": "b_syx_load", "name": "LOAD FILE", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false }
 ]
