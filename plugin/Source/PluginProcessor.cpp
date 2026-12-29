@@ -137,6 +137,7 @@ int readUiPref(const juce::String &key, int fallback) {
 void writeUiPref(const juce::String &key, int value) {
 	juce::StringArray lines;
 	uiPrefsFile().readLines(lines);
+	lines.removeEmptyStrings(); // else every rewrite would add a blank line
 	bool found = false;
 	for (auto &line : lines)
 		if (line.startsWith(key + "=")) { line = key + "=" + juce::String(value); found = true; }
@@ -156,11 +157,63 @@ void D110AudioProcessor::setVolumeBoost(bool enabled) {
 	writeUiPref("volume_boost", enabled ? 1 : 0);
 }
 
+std::vector<std::pair<const char *, int>> D110AudioProcessor::currentUiPrefs() const {
+	// What sizes a window is kept apart for the plugin: the Standalone's choices must not resize a DAW's.
+	const bool app = wrapperType == wrapperType_Standalone;
+	return {
+		{"theme_light", uiThemeLight}, {"theme_follow_system", uiThemeFollowSystem}, {app ? "font_big" : "font_big_plugin", uiFontScaleBig},
+		{"panel_compact", compactPanelMode}, {"panel_alt", altPanelView}, {app ? "editor_width" : "editor_width_plugin", editorWidth},
+		{"editor_pane_h", juce::roundToInt(editorPaneRefH)}, {"keyboard_pane_h", juce::roundToInt(keyboardPaneRefH)},
+		{"sequencer_pane_h", juce::roundToInt(sequencerPaneRefH)}, {"editor_drawer", editorDrawerOpen},
+		{"keyboard_drawer", keyboardDrawerOpen}, {app ? "sequencer_drawer" : "sequencer_drawer_plugin", sequencerDrawerOpen},
+		{"keyboard_pc_layout", keyboardPcLayout},
+	};
+}
+
+void D110AudioProcessor::loadUiPrefs() {
+	// The value in the file, or the current one. Out of range values (a hand-edited file) are clamped.
+	auto read = [](const char *key, int current, int lo, int hi) {
+		return juce::jlimit(lo, hi, readUiPref(key, current));
+	};
+	auto flag = [&read](const char *key, bool current) { return read(key, current, 0, 1) != 0; };
+	auto height = [&read](const char *key, float current) {
+		return float(read(key, juce::roundToInt(current), 50, 4000));
+	};
+	const auto keys = currentUiPrefs(); // for the names that depend on the format
+	uiThemeLight = flag("theme_light", uiThemeLight);
+	uiThemeFollowSystem = flag("theme_follow_system", uiThemeFollowSystem);
+	uiFontScaleBig = flag(keys[2].first, uiFontScaleBig);
+	compactPanelMode = flag("panel_compact", compactPanelMode);
+	altPanelView = flag("panel_alt", altPanelView);
+	editorWidth = read(keys[5].first, editorWidth, 0, 8000);
+	editorPaneRefH = height("editor_pane_h", editorPaneRefH);
+	keyboardPaneRefH = height("keyboard_pane_h", keyboardPaneRefH);
+	sequencerPaneRefH = height("sequencer_pane_h", sequencerPaneRefH);
+	editorDrawerOpen = flag("editor_drawer", editorDrawerOpen);
+	keyboardDrawerOpen = flag("keyboard_drawer", keyboardDrawerOpen);
+	sequencerDrawerOpen = flag(keys[11].first, sequencerDrawerOpen);
+	keyboardPcLayout = read("keyboard_pc_layout", keyboardPcLayout, 0, 1);
+	seenUiPrefs = currentUiPrefs();
+}
+
+void D110AudioProcessor::setInitialEditorWidth(int width) {
+	editorWidth = width;
+	if (seenUiPrefs.size() > 5) seenUiPrefs[5].second = width;
+}
+
+void D110AudioProcessor::saveChangedUiPrefs() {
+	const auto now = currentUiPrefs();
+	for (size_t i = 0; i < now.size() && i < seenUiPrefs.size(); ++i)
+		if (now[i].second != seenUiPrefs[i].second) writeUiPref(now[i].first, now[i].second);
+	seenUiPrefs = now;
+}
+
 D110AudioProcessor::D110AudioProcessor()
 	: AudioProcessor(createBuses()),
 	  parameters(*this, nullptr, "PARAMS", createParameterLayout()) {
 	masterVolumeParam = parameters.getRawParameterValue("masterVolume");
 	lcdColor = readUiPref("lcd_color", 0);
+	loadUiPrefs();
 	volumeBoost = readUiPref("volume_boost", 0) != 0;
 	reverbEnabledParam = parameters.getRawParameterValue("reverbEnabled");
 	superModeParam = parameters.getRawParameterValue("superMode");
@@ -3371,6 +3424,7 @@ void D110AudioProcessor::setStateInformation(const void *data, int sizeInBytes) 
 	setDrawersOpen(xml->getBoolAttribute("editorDrawerOpen", editorDrawerOpen),
 	               xml->getBoolAttribute("keyboardDrawerOpen", keyboardDrawerOpen),
 	               xml->getBoolAttribute("sequencerDrawerOpen", sequencerDrawerOpen));
+	seenUiPrefs = currentUiPrefs(); // restored values are not the user's choice: nothing to write
 
 	// The sequencer's own tracks and transport settings - see the matching comment in
 	// getStateInformation. A project saved before this existed simply has none of these

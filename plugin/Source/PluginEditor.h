@@ -700,6 +700,7 @@ public:
 class D110AudioProcessorEditor : public juce::AudioProcessorEditor {
 public:
 	explicit D110AudioProcessorEditor(D110AudioProcessor &);
+	~D110AudioProcessorEditor() override; // saves the display preferences changed since the last click
 
 	void paint(juce::Graphics &) override;
 	void resized() override;

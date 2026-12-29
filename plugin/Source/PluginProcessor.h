@@ -447,6 +447,14 @@ public:
 	bool getVolumeBoost() const { return volumeBoost.load(); }
 	void setVolumeBoost(bool enabled);
 
+	// The display preferences (theme, text size, panel, window width, drawers, PC keyboard layout) are saved with the
+	// state AND in ui_prefs.txt, which only gives a new instance its starting values: a restored project wins.
+	// The editor calls this after a user action; only what changed since the last load or restore is written,
+	// so opening an old project never pushes its settings onto the others.
+	void saveChangedUiPrefs();
+	// The width the editor opened at, which nobody chose: kept in the state, not written to ui_prefs.txt.
+	void setInitialEditorWidth(int width);
+
 	// One shared "last used folder" for every file dialog in the app (SysEx bank import/
 	// export, memory snapshot save/load, the sequencer's own .mid/.midiseq dialogs) - set
 	// after each successful pick, offered as the starting point for the next one, so
@@ -1109,6 +1117,10 @@ private:
 	bool altPanelView = false;
 	int lcdColor = 0;
 	std::atomic<bool> volumeBoost{false};
+	// The display preferences as one list of ints, and as they were at the last load, restore or save.
+	std::vector<std::pair<const char *, int>> currentUiPrefs() const;
+	std::vector<std::pair<const char *, int>> seenUiPrefs;
+	void loadUiPrefs();
 	juce::String retroKeyBindings;
 	bool retroLcdCompactMode = false;
 	bool debugModeEnabled = false;

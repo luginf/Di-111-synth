@@ -129,6 +129,11 @@ patches are where you left them either way. In a DAW host, your project saves a 
 same memory too, so reloading a session brings back the sounds it was saved with rather than
 whatever the shared file has since become.
 
+Display preferences (theme, text size, panel size and view, window width, drawers, PC keyboard
+layout, LCD colour, volume boost) are also kept in `ui_prefs.txt` in the app data folder. A new
+instance starts from them. A restored project or session overrides them, except for the LCD
+colour and volume boost, which are always global. Only what you change is written.
+
 **The Standalone app deliberately does *not* do the same project-style round trip** - it relies
 solely on the battery-RAM file above (kept current by the POWER OFF/quit flush described above),
 and never round-trips memory through its own settings file. A DAW project, by contrast,

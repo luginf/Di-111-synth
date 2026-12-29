@@ -3532,6 +3532,7 @@ juce::String D110EditorPane::tooltipAt(juce::Point<float> p) const {
 }
 
 void D110EditorPane::buttonPressed(int id) {
+	const juce::ScopeGuard remember{[this] { processor.saveChangedUiPrefs(); }};
 	if (id == 11) {
 		const bool light = d110ui::getTheme() != d110ui::Theme::Light;
 		d110ui::setTheme(light ? d110ui::Theme::Light : d110ui::Theme::Dark);
@@ -4638,6 +4639,7 @@ D110AudioProcessorEditor::D110AudioProcessorEditor(D110AudioProcessor &p)
 			self->setSize(want, int(self->totalRefHeight() * (float(want) / refW) + 0.5f));
 		}
 		self->sizeTracking = true;
+		self->processor.setInitialEditorWidth(self->getWidth());
 	});
 
 	// Zoom presets (Utility tab) call this to resize precisely, the same way a manual
@@ -4905,8 +4907,14 @@ void D110AudioProcessorEditor::paint(juce::Graphics &g)
 #endif
 }
 
+D110AudioProcessorEditor::~D110AudioProcessorEditor()
+{
+	processor.saveChangedUiPrefs(); // window width, and what the keyboard's own menu changed
+}
+
 void D110AudioProcessorEditor::mouseDown(const juce::MouseEvent &e)
 {
+	const juce::ScopeGuard remember{[this] { processor.saveChangedUiPrefs(); }};
 	// Drawers snap open/closed instantly rather than easing - see timerCallback()'s own
 	// comment. A resize driven by a live window drag (host or window manager) can overlap
 	// a drawer click, and while the easing was still catching up it kept calling
@@ -5007,6 +5015,7 @@ void D110AudioProcessorEditor::mouseDrag(const juce::MouseEvent &e)
 
 void D110AudioProcessorEditor::mouseUp(const juce::MouseEvent &)
 {
+	const juce::ScopeGuard remember{[this] { processor.saveChangedUiPrefs(); }};
 	if (keyboardResizeHandlePressed) {
 		keyboardResizeHandlePressed = false;
 		processor.setKeyboardPaneRefH(keyboardPaneRefH);
