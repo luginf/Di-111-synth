@@ -13,7 +13,7 @@ for arch in armv7 aarch64; do
   python3 "$MV/tools/release.py" --so "build/$arch/di111.so" --skin "build/skin/luginf - VST - Di-111" \
     --entry build/pluginlist-entry.xml --version "$V" --extra build/extra/d111-roms:d111-roms \
     --user-data d111-roms --extra build/extra/d111-sysex:d111-sysex --user-data d111-sysex --requires "MPC OS 3.10.1 or later, External Plugin Support on; your own D-110 ROM files" \
-    --min-os 3.10.1 --about "Di-111: Roland D-110 emulation (firmware and LA synthesis). Prototype for issue 16: tried on an MPC Live 3 (Gen2), not yet on Gen1." \
+    --min-os 3.10.1 --about "Di-111: Roland D-110 emulation (firmware and LA synthesis). Prototype for issue 16: earlier builds tried on an MPC Live 3 (Gen2) and an MPC X (Gen1, dropouts on some patches)." \
     -o "$OUT"
   python3 "$MV/tools/folder_zip.py" "$OUT/Di-111-$V-mpc-$arch.zip" "$OUT/Di-111-$V-VST2-Plugins-$arch.zip"
 done

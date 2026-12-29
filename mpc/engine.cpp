@@ -16,7 +16,9 @@
 // b_fav_del add or remove the current instrument. One list for all projects, in d111-roms/favorites.txt.
 //
 // Threads (docs/EMULATOR_PORTS.md in open-mpc/mpc-vst-plugins): the firmware core and munt run on a thread of
-// their own, into a ring kept ~768 frames (17 ms) ahead; render() only copies from it and counts dropouts. MIDI
+// their own, into a ring kept ahead ("buffer": 17 to 70 ms); render() only copies from it and counts dropouts. The
+// thread runs SCHED_FIFO below MPC's audio threads; "status" shows its peak CPU load (of one core) and the
+// dropouts, both counted since the last change of instrument or buffer. MIDI
 // reaches that thread through a single-producer FIFO (the wrapper never calls two engine functions at once for
 // one instance). The thread pins itself to the fast cores of a big.LITTLE CPU (wrapper/fast_cores.h) and boots
 // the firmware itself, with render() silent until it is ready. D111_NOTHREAD=1 runs everything inline in
@@ -36,6 +38,8 @@
 #include <thread>
 #include <vector>
 #include <dirent.h>
+#include <pthread.h>
+#include <time.h>
 #include <unistd.h>
 
 extern "C" {
@@ -49,7 +53,13 @@ namespace {
 
 constexpr int kChunk = 128;          // frames the emulator thread produces at a time (MPC's own block)
 constexpr uint32_t kRingFrames = 4096; // power of two
-constexpr uint32_t kTargetFrames = 768; // how far ahead the thread keeps the ring
+// How far ahead the thread keeps the ring ("buffer" options, in params.json's order). A longer one rides out longer
+// stalls and spikes and delays notes by as much; it cannot help a sound that needs more than one core all along.
+constexpr uint32_t kBufferFrames[] = {768, 1536, 2304, 3072};
+constexpr const char *kBufferLabels[] = {"17 ms", "35 ms", "52 ms", "70 ms"};
+constexpr int kBuffers = 4;
+constexpr int kLoadWindow = 44100 / 4; // frames the load is averaged over
+constexpr int kRtPriority = 15;        // MPC's audio threads: SCHED_RR 20
 constexpr uint32_t kMidiSlots = 256;   // power of two
 constexpr int kMidiMax = 510;
 constexpr uint32_t kPressSlots = 64;   // power of two
@@ -192,6 +202,9 @@ struct Inst {
 	std::atomic<int> gain{100};     // 0..100
 	std::atomic<int> chan{2};       // 1..16: the MIDI channel every incoming channel message is moved to (Part 1 answers on 2)
 	std::atomic<uint32_t> dropouts{0};
+	std::atomic<int> buffer{0};     // index into kBufferFrames
+	std::atomic<bool> resetStats{false};
+	std::atomic<int> peakLoad{0};   // percent of a core, in steps of 10: MPC redraws the page at every change of text
 
 	MidiMsg fifo[kMidiSlots];
 	std::atomic<uint32_t> mw{0}, mr{0};   // written by midi(), read by the emulator thread
@@ -511,6 +524,7 @@ void step(Inst *in, float *l, float *r, int frames) {
 	if (seq != in->instDone) {
 		in->instDone = seq;
 		applySound(in);
+		in->resetStats.store(true);
 	}
 	stepLoad(in, frames);
 	if (in->assignFrames > 0 && (in->assignFrames -= frames) <= 0) fixAssignModes(in);
@@ -543,28 +557,84 @@ void step(Inst *in, float *l, float *r, int frames) {
 	}
 }
 
+// Flush denormals to zero on this thread: the wrapper does it for the host's audio thread only (vst2_wrap.c), and
+// slow float paths cost tens of times more on ARM.
+void flushDenormals() {
+#if defined(__aarch64__)
+	uint64_t cr;
+	__asm__ __volatile__("mrs %0, fpcr" : "=r"(cr));
+	__asm__ __volatile__("msr fpcr, %0" : : "r"(cr | (1u << 24)));
+#elif defined(__arm__) && defined(__VFP_FP__)
+	uint32_t cr;
+	__asm__ __volatile__("vmrs %0, fpscr" : "=r"(cr));
+	__asm__ __volatile__("vmsr fpscr, %0" : : "r"(cr | (1u << 24)));
+#endif
+}
+
+// SCHED_FIFO, or back to a normal thread. False if the system refuses.
+bool setRealtime(bool on) {
+	sched_param sp{};
+	sp.sched_priority = on ? fastcores::rt_priority(kRtPriority) : 0;
+	const int err = pthread_setschedparam(pthread_self(), on ? SCHED_FIFO : SCHED_OTHER, &sp);
+	if (err) std::fprintf(stderr, "[di111] no real-time priority: %s\n", std::strerror(err));
+	return !err;
+}
+
+int64_t threadCpuNs() {
+	timespec t{};
+	clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
+	return int64_t(t.tv_sec) * 1000000000 + t.tv_nsec;
+}
+
 void emuThread(Inst *in) {
 	fastcores::pin_this_thread(); // before anything starts its own workers: they inherit the mask
+	flushDenormals();
 	if (!in->eng.start(std::move(in->roms), 44100.0)) {
 		in->startError = in->eng.lastError();
 		in->failed.store(true, std::memory_order_release);
 		return;
 	}
 	readNames(in);
+	bool realtime = setRealtime(true); // only now: the boot must not hold a core at real-time priority
+	const bool allowed = realtime;
 	in->ready.store(true, std::memory_order_release);
 	uint32_t chunks = 0, logged = 0, minFill = kRingFrames;
+	int64_t windowNs = 0;
+	int windowFrames = 0;
 	float l[kChunk], r[kChunk];
 	while (!in->stop.load(std::memory_order_relaxed)) {
 		const uint32_t w = in->rw.load(std::memory_order_relaxed);
 		const uint32_t fill = w - in->rr.load(std::memory_order_acquire);
 		if (in->primed.load(std::memory_order_relaxed) && fill < minFill) minFill = fill;
-		if (fill >= kTargetFrames) {
+		if (fill >= kBufferFrames[in->buffer.load(std::memory_order_relaxed)]) {
 			drainMidi(in);
 			in->primed.store(true, std::memory_order_relaxed);
 			usleep(1000);
 			continue;
 		}
+		const int64_t t0 = threadCpuNs();
 		step(in, l, r, kChunk);
+		windowNs += threadCpuNs() - t0;
+		windowFrames += kChunk;
+		if (in->resetStats.exchange(false)) {
+			in->peakLoad.store(0);
+			in->dropouts.store(0);
+			logged = 0;
+			windowNs = 0;
+			windowFrames = 0;
+		} else if (windowFrames >= kLoadWindow) {
+			const int load = int(double(windowNs) * 44100.0 / (double(windowFrames) * 1e7));
+			const int rounded = (load + 5) / 10 * 10;
+			if (rounded > in->peakLoad.load()) in->peakLoad.store(rounded);
+			windowNs = 0;
+			windowFrames = 0;
+			// An overloaded thread never sleeps: at real-time priority it would starve MPC's screen and MIDI threads
+			// on its core. Run as a normal thread until the load is down again.
+			if (allowed && (load >= 95 ? realtime : !realtime && load < 80)) {
+				setRealtime(load < 95);
+				realtime = load < 95;
+			}
+		}
 		for (int i = 0; i < kChunk; ++i) {
 			const size_t k = size_t((w + uint32_t(i)) & (kRingFrames - 1)) * 2;
 			in->ring[k] = l[i];
@@ -633,6 +703,7 @@ void eng_midi(void *p, const uint8_t *msg, int len) {
 		in->bank.store(0);
 		in->inst.store((m[1] & 127) + 1);
 		in->romInst.store((m[1] & 127) + 1);
+		in->resetStats.store(true);
 	}
 	if (in->inlineMode) {
 		if (in->ready.load()) engineMidi(in, m, len);
@@ -656,6 +727,12 @@ void eng_set_param(void *p, const char *key, const char *val) {
 		if (c >= 1 && c <= 16 && c != in->chan.load()) {
 			in->chan.store(c);
 			in->instSeq.fetch_add(1, std::memory_order_release); // the chosen instrument follows the channel
+		}
+	} else if (!std::strcmp(key, "buffer")) {
+		const int i = std::atoi(val); // an option's index, like "chan"
+		if (i >= 0 && i < kBuffers && i != in->buffer.load()) {
+			in->buffer.store(i);
+			in->resetStats.store(true);
 		}
 	} else if (!std::strcmp(key, "inst")) {
 		const int b = in->bank.load();
@@ -700,6 +777,9 @@ void eng_set_param(void *p, const char *key, const char *val) {
 			for (size_t i = 0; i < in->banks.size(); ++i)
 				if (in->banks[i].file == b + 6) bank = int(i) + 1;
 		if (rom < 1 || rom > 128) rom = 1;
+		const char *bf = std::strstr(val, " buf="); // absent before 0.4.0
+		const int buffer = bf ? std::atoi(bf + 5) : 0;
+		in->buffer.store(buffer >= 0 && buffer < kBuffers ? buffer : 0);
 		in->romInst.store(rom);
 		const int max = bank ? int(in->banks[size_t(bank) - 1].tones.size()) : 128;
 		in->inst.store(bank == 0 ? rom : (n >= 1 && n <= max ? n : 1));
@@ -724,6 +804,7 @@ int eng_get_param(void *p, const char *key, char *buf, int n) {
 		if (c >= 2 && c <= 9) return std::snprintf(buf, size_t(n), "%d Part %d", c, c - 1);
 		return std::snprintf(buf, size_t(n), c == 10 ? "%d Rhythm" : "%d (none)", c);
 	}
+	if (!std::strcmp(key, "buffer")) return std::snprintf(buf, size_t(n), "%s", kBufferLabels[in->buffer.load()]);
 	if (!std::strcmp(key, "fav")) return std::snprintf(buf, size_t(n), "%d", favoriteSlot(currentSound(in)));
 	if (!std::strcmp(key, "b_syx_load")) return std::snprintf(buf, size_t(n), "0");
 	if (!std::strncmp(key, "b_fav_", 6)) return std::snprintf(buf, size_t(n), "0");
@@ -738,8 +819,8 @@ int eng_get_param(void *p, const char *key, char *buf, int n) {
 	}
 	if (!std::strcmp(key, "state")) {
 		const int b = in->bank.load();
-		return std::snprintf(buf, size_t(n), "gain=%d chan=%d inst=%d rom=%d%s%s", in->gain.load(), in->chan.load(), in->inst.load(),
-		                     in->romInst.load(), b ? " bank=" : "", b ? in->banks[size_t(b) - 1].file.c_str() : "");
+		return std::snprintf(buf, size_t(n), "gain=%d chan=%d inst=%d rom=%d buf=%d%s%s", in->gain.load(), in->chan.load(), in->inst.load(),
+		                     in->romInst.load(), in->buffer.load(), b ? " bank=" : "", b ? in->banks[size_t(b) - 1].file.c_str() : "");
 	}
 	if (!std::strcmp(key, "inst")) return std::snprintf(buf, size_t(n), "%d", in->inst.load());
 	if (!std::strcmp(key, "bank")) return std::snprintf(buf, size_t(n), "%d", in->bank.load());
@@ -781,7 +862,9 @@ int eng_get_param(void *p, const char *key, char *buf, int n) {
 		if (const int left = in->loadLeft.load()) return std::snprintf(buf, size_t(n), "Loading, %d left", left);
 		const int c = in->chan.load();
 		if (in->bank.load() && (c < 2 || c > 9)) return std::snprintf(buf, size_t(n), "Pick a Part channel");
-		if (d) return std::snprintf(buf, size_t(n), "Ready, %u dropouts", d);
+		const int load = in->peakLoad.load();
+		if (d) return std::snprintf(buf, size_t(n), "Load %d%%, %u dropouts", load, d);
+		if (load) return std::snprintf(buf, size_t(n), "Ready, load %d%%", load);
 		return std::snprintf(buf, size_t(n), "Ready");
 	}
 	return -1;

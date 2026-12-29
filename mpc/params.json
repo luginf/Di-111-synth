@@ -29,5 +29,6 @@
  { "key": "bank", "name": "Bank", "min": 0, "max": 255, "default": 0, "display": "int", "dynamic_display": true },
  { "key": "bank_prev", "name": "Bank -", "min": 0, "max": 1, "default": 0, "momentary": true, "step_of": "bank", "step_delta": -1, "automatable": false },
  { "key": "bank_next", "name": "Bank +", "min": 0, "max": 1, "default": 0, "momentary": true, "step_of": "bank", "step_delta": 1, "automatable": false },
- { "key": "b_syx_load", "name": "LOAD FILE", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false }
+ { "key": "b_syx_load", "name": "LOAD FILE", "min": 0, "max": 1, "default": 0, "momentary": true, "automatable": false },
+ { "key": "buffer", "name": "Buffer", "options": ["17 ms", "35 ms", "52 ms", "70 ms"], "default": "17 ms", "automatable": false }
 ]

@@ -2,12 +2,12 @@
 
 A port of the Di-111 engine (`web/d110_web_engine.*`: the D-110 firmware core plus munt, no JUCE) to MPC OS
 as a VST2 plugin, built with the [open-mpc](https://github.com/open-mpc/mpc-vst-plugins) toolkit.
-See issue #16. Status: 0.2.0 tried by the reporter on an MPC Live 3 (Gen2, MPC OS 3.11.0): sound, instrument
+See issue #16. Status: 0.4.0 adds Buffer and load readout; earlier, 0.3.0 ran on an MPC X (Gen1, dropouts on some patches). 0.2.0 tried by the reporter on an MPC Live 3 (Gen2, MPC OS 3.11.0): sound, instrument
 and channel selection, touch and remote screen work, no crackling heard. Gen1 (armv7) has only run under qemu.
 The favorites and SysEx loading are newer than that test.
 
-- `engine.cpp`: `mpc_engine()` on top of `d110web::Engine`, run on a thread of its own into a ring kept 768 frames
-  (17 ms) ahead; `render()` only copies and counts dropouts (status reads "Ready, N dropouts"; stderr gets one line per
+- `engine.cpp`: `mpc_engine()` on top of `d110web::Engine`, run on a thread of its own into a ring kept 768 to 3072 frames
+  (17 to 70 ms, "Buffer") ahead; `render()` only copies and counts dropouts (status reads "Load N%, N dropouts"; stderr gets one line per
   5 s when they rise, `D111_RINGLOG=1` always); MIDI goes through a single-producer FIFO; the thread pins itself to
   the fast cores of a big.LITTLE CPU and boots the firmware itself. `D111_NOTHREAD=1` runs inline (deterministic tests).
 - The page: the LCD (two text readouts), the instrument selector (`inst`, 1-128, named from
@@ -28,7 +28,12 @@ The favorites and SysEx loading are newer than that test.
 - ROMs are never shipped: the user puts them in `d111-roms/` next to the plugin, see `roms-README.txt`.
 - `package.sh <version>` makes the release zips from the two cross builds.
 
-A project saves the volume, MIDI channel, bank and instrument (the plugin's "state" chunk).
+- Buffer (17, 35, 52, 70 ms): how far ahead the emulator thread runs. A longer one rides out spikes and delays notes by
+  as much. Status reads "Load N%" (peak CPU use of the emulator thread, as a share of one core) and the dropouts, both
+  since the last change of instrument or buffer. A load near 100% cannot be fixed by a longer buffer. The thread asks
+  for SCHED_FIFO 15, below MPC's audio threads, and drops back to normal priority while its load is 95% or more.
+
+A project saves the volume, MIDI channel, buffer, bank and instrument (the plugin's "state" chunk).
 
 Limits: no saved battery RAM (edits made with the panel are lost when the plugin is unloaded), and the instrument
 selector does not follow changes made with the panel buttons (the LCD does); the play screen's
@@ -64,5 +69,5 @@ x86, aarch64 and armv7 play the same note at about the same level (rms about 156
 ## To do
 
 - Measure CPU, dropouts and latency on a real Gen1 and Gen2 (the x86 numbers: 0 dropouts at -O2, first sound 20.5 ms
-  after the note-on = 17 ms ring + one block). Raise the ring target if the device drops out.
+  after the note-on = 17 ms ring + one block). If the device drops out, read the load and try a longer Buffer.
 - Battery RAM as the plugin state chunk; glibc 2.31/2.32 builds so that MPC OS 2.x loads it.
