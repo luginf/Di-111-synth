@@ -13,6 +13,10 @@ emulated LA32 sound engine ([munt](https://github.com/munt/munt)). The plugin op
 switched on, exactly like the hardware. See [`docs/architecture.md`](docs/architecture.md) for
 how the two halves fit together, what the extended editor drawer does, and known limits.
 
+## Download
+
+**[Latest release](https://github.com/luginf/Di-111-synth/releases/latest)** - Windows, macOS, Linux and Android builds.
+
 ## Try it in your browser
 
 **https://luginf.github.io/Di-111-synth/** - the same firmware and sound engine compiled to WebAssembly:
