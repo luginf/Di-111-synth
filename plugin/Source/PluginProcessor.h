@@ -732,7 +732,7 @@ public:
 	// and checks which byte of the firmware's battery RAM moved. All of them land where
 	// Roland's map says, and Mem Protect does not stand in the way of exclusive writes.
 	void sendAreaData(juce::uint32 sysexAddress, int offset, const juce::uint8 *data, int length);
-	// The SysEx device ID the firmware currently answers to (its Exclu Unit#, RAM 0x2DB6), so
+	// The SysEx device ID the firmware currently answers to (its Exclu Unit#, RAM 0x2DB7), so
 	// internally generated DT1 writes still land when that isn't the factory 0x10. Falls back
 	// to 0x10 when the firmware isn't running or the byte isn't a valid ID (0-31).
 	juce::uint8 firmwareDeviceId() const;

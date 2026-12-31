@@ -61,10 +61,10 @@ public:
 	static constexpr int kRamSystem     = 0x2D94;
 	static constexpr int kRamPatchName  = 0x2DAB;
 	static constexpr int kRamPatchNumber = 0x2DB9;
-	// Exclu Unit# as the firmware stores it (two copies, 0x2DB6/0x2DB7): the SysEx device ID it
-	// answers to. Factory 0x10 (unit 17); a leftover Display Message flag makes the next boot
-	// reset it to 0 (see D110AudioProcessor::firmwareDeviceId()).
-	static constexpr int kRamUnitNumber = 0x2DB6;
+	// Exclu Unit#: the SysEx device ID the firmware answers to. Factory 0x10 (unit 17). The
+	// firmware filters DT1 on 0x2DB7; 0x2DB6 normally holds the same value but can differ (a
+	// user's save had 0x00 / 0x10, discussion #17), so never read it for this.
+	static constexpr int kRamUnitNumber = 0x2DB7;
 
 	static constexpr int kNumPatches       = 64;
 	static constexpr int kPatchRecord      = 128;

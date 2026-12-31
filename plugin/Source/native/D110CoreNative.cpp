@@ -123,6 +123,8 @@ bool D110CoreNative::startFromMemory(std::vector<uint8_t> firmware, std::vector<
 		// "unit 1" is far less likely than the damage), and would leave every external
 		// sequencer/librarian addressing 0x10 ignored. Restore the factory 17.
 		if (rams[0x2DB6] == 0 && rams[0x2DB7] == 0) rams[0x2DB6] = rams[0x2DB7] = 0x10;
+		// Not a device ID at all (they stop at 0x1F): nothing could address the unit.
+		if (rams[kRamUnitNumber] > 0x1F) rams[kRamUnitNumber] = 0x10;
 		// Measured on two unrelated saved NVRAMs (one tested on another account/machine): Part R's
 		// record read key low = key high = 0, key shift/fine tune at their minimum, POLY 1 - i.e.
 		// all zero except the LEVEL/PAN a MIDI import had written - and the Rhythm Setup was all
